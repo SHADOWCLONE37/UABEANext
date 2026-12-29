@@ -26,7 +26,7 @@ public partial class InspectorToolViewModel : Tool
         ActiveAssets = [];
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "属性检查器";
     }
 
     public InspectorToolViewModel(Workspace workspace)
@@ -35,7 +35,7 @@ public partial class InspectorToolViewModel : Tool
         ActiveAssets = new();
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "属性检查器";
 
         WeakReferenceMessenger.Default.Register<AssetsSelectedMessage>(this, OnAssetsSelected);
         WeakReferenceMessenger.Default.Register<AssetsUpdatedMessage>(this, OnAssetsUpdated);

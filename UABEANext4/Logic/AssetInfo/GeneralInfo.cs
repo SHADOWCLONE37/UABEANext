@@ -24,11 +24,11 @@ public class GeneralInfo
         FileSize = header.FileSize.ToString();
         Format = header.Version.ToString();
         FirstFileOffset = header.DataOffset.ToString();
-        Endianness = header.Endianness ? "Big endian" : "Little endian";
+        Endianness = header.Endianness ? "大端" : "小端";
 
         EngineVersion = metadata.UnityVersion;
         Platform = $"{(BuildTarget)metadata.TargetPlatform} ({metadata.TargetPlatform})";
-        TypeTreeEnabled = metadata.TypeTreeEnabled ? "Enabled" : "Disabled";
+        TypeTreeEnabled = metadata.TypeTreeEnabled ? "已启用" : "已禁用";
     }
 
     private GeneralInfo()

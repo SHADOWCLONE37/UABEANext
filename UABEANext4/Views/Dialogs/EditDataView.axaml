@@ -48,13 +48,13 @@
                     Width="85"
                     Height="28"
                     IsDefault="True"
-                    Content="OK" />
+                    Content="确定" />
 
             <Button Command="{Binding BtnCancel_ClickCommand}"
                     Width="85"
                     Height="28"
                     IsCancel="True"
-                    Content="Cancel" />
+                    Content="取消" />
 
         </StackPanel>
     </Grid>

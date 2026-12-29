@@ -13,7 +13,7 @@
         <StackPanel Grid.Row="0" Spacing="15">
 
             <StackPanel Spacing="5">
-                <Label Content="Export Format:" FontSize="12" />
+                <Label Content="导出格式" FontSize="12" />
                 <ComboBox HorizontalAlignment="Stretch"
                           Height="32"
                           VerticalContentAlignment="Center"
@@ -23,7 +23,7 @@
 
             <StackPanel Spacing="5">
                 <Grid ColumnDefinitions="*, Auto">
-                    <Label Grid.Column="0" Content="Export Quality:" FontSize="12" />
+                    <Label Grid.Column="0" Content="导出质量" FontSize="12" />
                     <TextBlock Grid.Column="1"
                                Text="{Binding Quality, StringFormat={}{0}%}"
                                VerticalAlignment="Bottom"
@@ -47,13 +47,13 @@
                     Margin="0,16,0,0">
 
             <Button Command="{Binding BtnOk_Click}"
-                    Content="OK"
+                    Content="确定"
                     Width="85"
                     Height="28"
                     IsDefault="True" />
 
             <Button Command="{Binding BtnCancel_Click}"
-                    Content="Cancel"
+                    Content="取消"
                     Width="85"
                     Height="28"
                     IsCancel="True" />

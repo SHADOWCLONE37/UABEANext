@@ -47,7 +47,7 @@ public partial class AssetDataSearchViewModel : ViewModelBase, IDialogAware<stri
 
     private readonly IDialogService _dialogSvc;
 
-    public string Title => "Search by Content";
+    public string Title => "按内容搜索";
     public int Width => 600;
     public int Height => 400;
     public bool IsModal => false;
@@ -92,7 +92,7 @@ public partial class AssetDataSearchViewModel : ViewModelBase, IDialogAware<stri
         byte[]? searchBytes = GetSearchBytes();
         if (searchBytes is null || IsBusy)
         {
-            await _dialogSvc.ShowMessageBox("Invalid input", "Input is invalid for this search kind.");
+            await _dialogSvc.ShowMessageBox("输入无效", "输入内容与搜索类型不匹配。");
             return;
         }
 
@@ -115,7 +115,7 @@ public partial class AssetDataSearchViewModel : ViewModelBase, IDialogAware<stri
                     var assetInfos = fileInst.file.AssetInfos;
                     var dataOffset = fileInst.file.Header.DataOffset;
 
-                    Dispatcher.UIThread.Post(() => ProgressStatus = $"Searching in {fileInst.name}...");
+                    Dispatcher.UIThread.Post(() => ProgressStatus = $"正在搜索 {fileInst.name}…");
 
                     var stream = fileInst.AssetsStream;
                     lock (fileInst.LockReader)
@@ -234,14 +234,14 @@ public partial class AssetDataSearchViewModel : ViewModelBase, IDialogAware<stri
                 Dispatcher.UIThread.Post(() =>
                 {
                     SearchResults = new ObservableCollection<SearchResultItem>(allFound);
-                    ProgressStatus = $"Done. Found {allFound.Count} assets.";
-                    //_progressSvc.SetText($"Done. Found {allFound.Count} assets.");
+                    ProgressStatus = $"搜索完成，共找到 {allFound.Count} 个资源。";
+                    //_progressSvc.SetText($"搜索完成，共找到 {allFound.Count} 个资源。");
                 });
             });
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Search Error", ex.Message);
+            await _dialogSvc.ShowMessageBox("搜索错误", ex.Message);
         }
         finally
         {

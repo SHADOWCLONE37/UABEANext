@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using AssetsTools.NET.Texture;
 using Avalonia;
@@ -208,7 +208,7 @@ public class TextureLoader
         else
             croppedBitmap = new SKBitmap((int)Math.Round(rectWidth), (int)Math.Round(rectHeight));
 
-        var version = asset.FileInstance.file.Metadata.UnityVersion;
+        var version = workspace.ReaderFor(asset.FileInstance).ClassDatabase?.Header.Version.ToString() ?? asset.FileInstance.file.Metadata.UnityVersion;
         var mesh = new MeshObj(asset.FileInstance, renderData, new UnityVersion(version));
         if (mesh.Vertices.Length % 3 != 0)
         {
@@ -393,7 +393,11 @@ public class TextureLoader
         var bitmap = new WriteableBitmap(new PixelSize(texture.m_Width, texture.m_Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
         using (var frameBuffer = bitmap.Lock())
         {
-            Marshal.Copy(textureData, 0, frameBuffer.Address, textureData.Length);
+            int row = checked(texture.m_Width * 4);
+            if (frameBuffer.RowBytes < row || textureData.Length != checked(row * texture.m_Height))
+                throw new InvalidDataException("预览图像的行宽或像素数异常。");
+            for (int y = 0; y < texture.m_Height; y++)
+                Marshal.Copy(textureData, y * row, frameBuffer.Address + y * frameBuffer.RowBytes, row);
         }
 
         return bitmap;

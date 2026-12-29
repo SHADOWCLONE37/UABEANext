@@ -41,7 +41,7 @@
                       IsEnabled="{Binding !IsLoadingNewItems}"
                       FontSize="11"
                       Margin="0">
-                Sort root GameObjects alphabetically
+                按名称排列根对象
             </CheckBox>
         </Border>
 

@@ -51,7 +51,7 @@ public partial class TypeTreeInfo : ObservableObject
         var ttTypes = fileInst.file.Metadata.TypeTreeTypes;
         foreach (var type in ttTypes)
         {
-            var ttTypeInfo = new TypeTreeTypeInfo(workspace.Manager, fileInst, type);
+            var ttTypeInfo = new TypeTreeTypeInfo(workspace.ReaderFor(fileInst), fileInst, type);
             TypeTreeTypeInfos.Add(ttTypeInfo);
         }
     }

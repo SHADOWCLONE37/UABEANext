@@ -25,7 +25,7 @@ public partial class AddExternalViewModel : ViewModelBaseValidator, IDialogAware
     public bool HasOriginalName => FileName.StartsWith("Resources/");
     public bool HasGuid => ExternalType != AssetsFileExternalType.Normal;
 
-    public string Title => "Edit External";
+    public string Title => "编辑外部引用";
     public int Width => 420;
     public int Height => 200;
     public bool IsModal => true;
@@ -51,7 +51,7 @@ public partial class AddExternalViewModel : ViewModelBaseValidator, IDialogAware
     {
         if (!GUID128.TryParse(guidString, out GUID128 _))
         {
-            return new("GUID is invalid");
+            return new("GUID 无效");
         }
 
         return ValidationResult.Success;
@@ -86,7 +86,7 @@ public partial class AddExternalViewModel : ViewModelBaseValidator, IDialogAware
 
     private async Task ShowInvalidOptionsBox()
     {
-        await _dialogSvc.ShowMessageBox("Error", "Invalid options provided.");
+        await _dialogSvc.ShowMessageBox("错误", "选项无效。");
     }
 
     public void BtnCancel_Click()

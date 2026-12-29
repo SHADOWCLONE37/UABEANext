@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Metadata;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,8 +24,8 @@ public partial class MessageBoxViewModel : ViewModelBase, IDialogAware<MessageBo
     public string _buttonTextC = "";
 
     public string Title => MsgTitle;
-    public int Width => 400;
-    public int Height => 160;
+    public int Width => 520;
+    public int Height => MsgText.Contains('\n') ? 360 : 170;
 
     public bool IsModal => false;
 

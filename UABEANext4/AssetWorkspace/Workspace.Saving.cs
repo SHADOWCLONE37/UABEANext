@@ -26,10 +26,10 @@ public partial class Workspace
     {
         return await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save file",
+            Title = "保存文件",
             FileTypeChoices = new FilePickerFileType[]
             {
-                new FilePickerFileType("All files (*.*)") { Patterns = new[] { "*" } }
+                new FilePickerFileType("所有文件 (*.*)") { Patterns = new[] { "*" } }
             },
             SuggestedFileName = suggestedFileName
         });
@@ -152,12 +152,6 @@ public partial class Workspace
             return (false, false);
         }
 
-        var storageProvider = StorageService.GetStorageProvider();
-        if (storageProvider is null)
-        {
-            return (false, false);
-        }
-
         var type = item.ObjectType;
         if (type == WorkspaceItemType.AssetsFile && item.Parent != null)
         {
@@ -179,45 +173,35 @@ public partial class Workspace
         }
         else
         {
-            await _dialogSvc.ShowMessageBox("Error saving", "Workspace item isn't using a FileStream");
+            await _dialogSvc.ShowMessageBox("保存失败", "工作区项目没有使用文件流");
             return (false, true);
         }
 
         // verify we can write to this file
         if (!TryOpenForWriting(origBundlePath, out var writeStream))
         {
-            await _dialogSvc.ShowMessageBox("Error saving", "Couldn't open stream for writing");
+            await _dialogSvc.ShowMessageBox("保存失败", "无法打开文件进行写入");
             return (false, true);
         }
 
-        var newName = "~" + Path.GetFileName(origBundlePath);
-        var dir = Path.GetDirectoryName(origBundlePath)!;
-        var tempWriteStreamPath = Path.Combine(dir, newName);
-        if (!TryOpenForWriting(tempWriteStreamPath, out var tempWriteStream))
+        var tempWriteStreamPath = origBundlePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            await _dialogSvc.ShowMessageBox("Error saving", "Couldn't open temp file stream for writing");
+            using (writeStream)
+            using (var temp = new FileStream(tempWriteStreamPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                if (type == WorkspaceItemType.AssetsFile) WriteAssetsFile(item, temp);
+                else if (type == WorkspaceItemType.BundleFile) WriteBundleFile(item, temp);
+                else WriteResource(item, temp);
+                temp.Flush(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            File.Delete(tempWriteStreamPath);
+            await _dialogSvc.ShowMessageBox("保存失败", ex.Message);
             return (false, true);
         }
-
-        if (type == WorkspaceItemType.AssetsFile)
-        {
-            WriteAssetsFile(item, tempWriteStream);
-        }
-        else if (type == WorkspaceItemType.BundleFile)
-        {
-            WriteBundleFile(item, tempWriteStream);
-        }
-        else if (type == WorkspaceItemType.ResourceFile)
-        {
-            WriteResource(item, tempWriteStream);
-        }
-
-        stream?.Close();
-        writeStream.Close();
-        tempWriteStream.Close();
-        // technically there's a window here where the file could be reopened
-        // and block write access, but let's just assume that won't happen
-        // since that complicates things a bit...
 
         var finalTempPath = tempWriteStreamPath;
         string? compTempPath = null;
@@ -237,7 +221,7 @@ public partial class Workspace
             {
                 File.Delete(tempWriteStreamPath);
                 File.Delete(compTempPath);
-                await _dialogSvc.ShowMessageBox("Error saving", "Failed to compress bundle:\n" + ex);
+                await _dialogSvc.ShowMessageBox("保存失败", "压缩资源包失败。\n" + ex);
                 return (false, true);
             }
 
@@ -247,11 +231,15 @@ public partial class Workspace
 
         try
         {
+            stream?.Close();
             File.Move(finalTempPath, origBundlePath, true);
             var newStream = File.Open(origBundlePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             if (item.Object is AssetsFileInstance fileInst)
             {
+                var previous = fileInst.file;
                 fileInst.file = new AssetsFile();
+                if (_readers.TryGetValue(previous, out var reader))
+                    _readers.Add(fileInst.file, reader);
                 fileInst.file.Read(new AssetsFileReader(newStream));
                 item.OriginalName = item.Name;
                 foreach (var asset in fileInst.file.AssetInfos)
@@ -271,29 +259,19 @@ public partial class Workspace
                     var child = item.Children[i];
                     if (child.Object is AssetsFileInstance childInst)
                     {
-                        // workaround to "disable" caching while we reload
-                        // a second version of the inst and replace the
-                        // AssetsFile inside of the first one with the second's
+                        // Keep the existing instance. Registering another instance on every
+                        // save leaks readers and leaves AssetInst pointing to a stale owner.
+                        bunInst.file.GetFileRange(i, out long offset, out long length);
+                        var segment = new SegmentStream(bunInst.DataStream, offset, length);
+                        var fresh = new AssetsFile();
+                        fresh.Read(new AssetsFileReader(segment));
+                        var previous = childInst.file;
+                        childInst.file = fresh;
+                        if (_readers.TryGetValue(previous, out var reader))
+                            _readers.Add(fresh, reader);
                         Manager.FileLookup.Remove(AssetsManager.GetFileLookupKey(child.OriginalName));
-                        {
-                            var afileObj = LoadAssetsFromBundle(bunInst, i);
-                            if (afileObj.Object == null)
-                            {
-                                await _dialogSvc.ShowMessageBox("Error saving", "Reopened file appears to be corrupt");
-                                continue;
-                            }
-
-                            var newFileInst = (AssetsFileInstance)afileObj.Object;
-
-                            var newFile = newFileInst.file;
-                            childInst.file = newFile;
-                            foreach (var asset in newFile.AssetInfos)
-                            {
-                                asset.Replacer = null;
-                            }
-                            UnsavedItems.Remove(item);
-                            FixupAssetsFile(newFileInst);
-                        }
+                        FixupAssetsFile(childInst);
+                        UnsavedItems.Remove(child);
                         Manager.FileLookup[AssetsManager.GetFileLookupKey(child.Name)] = childInst;
                     }
                     else if (child.Object is AssetBundleDirectoryInfo)
@@ -312,7 +290,7 @@ public partial class Workspace
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Error saving", "Unknown error:\n" + ex);
+            await _dialogSvc.ShowMessageBox("保存失败", "未知错误。\n" + ex);
             return (false, true);
         }
         return (true, false);
@@ -346,7 +324,12 @@ public partial class Workspace
 
         try
         {
+            var destination = result.TryGetLocalPath();
+            if (destination != null && TryGetFileStream(item, out var current) &&
+                string.Equals(Path.GetFullPath(destination), current.Name, StringComparison.OrdinalIgnoreCase))
+                return (await Save(item, ConfigSettings.CompressBundlesOnSave)).saved;
             using var stream = await result.OpenWriteAsync();
+            if (stream.CanSeek) stream.SetLength(0);
             if (type == WorkspaceItemType.AssetsFile)
             {
                 WriteAssetsFile(item, stream);
@@ -365,7 +348,7 @@ public partial class Workspace
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Error saving", "Unknown error:\n" + ex);
+            await _dialogSvc.ShowMessageBox("保存失败", "未知错误。\n" + ex);
             return false;
         }
         return true;

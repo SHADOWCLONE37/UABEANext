@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using System;
 using System.Collections.Concurrent;
@@ -36,7 +36,7 @@ public class AssetNamer
     {
         assetName = null;
 
-        var manager = _workspace.Manager;
+        var manager = _workspace.ReaderFor(asset.FileInstance);
         var fileInst = asset.FileInstance;
 
         AssetTypeTemplateField? tempBaseField;
@@ -228,7 +228,7 @@ public class AssetNamer
     // not very fast but w/e at least it's stable
     public string GetMonoBehaviourNameFast(AssetInst asset)
     {
-        var manager = _workspace.Manager;
+        var manager = _workspace.ReaderFor(asset.FileInstance);
 
         // allow negative monobehaviours (old style) but not positive non-monobehaviours
         if (asset.Type != AssetClassID.MonoBehaviour && asset.TypeId >= 0)

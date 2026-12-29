@@ -13,13 +13,13 @@ public partial class ExportBatchOptionsViewModel : ViewModelBase, IDialogAware<E
 
     public List<string> DropdownItems { get; } =
     [
-        "BMP (alpha, uncompressed, lossless)",
-        "PNG (alpha, compressed, lossless)",
-        "JPG (no alpha, compressed, lossy)",
-        "TGA (alpha, compressed, lossless)"
+        "BMP（含透明通道，无压缩，无损）",
+        "PNG（含透明通道，无损压缩）",
+        "JPG（无透明通道，有损压缩）",
+        "TGA（含透明通道，无损压缩）"
     ];
 
-    public string Title => "Texture Batch Export";
+    public string Title => "批量导出贴图";
     public int Width => 400;
     public int Height => 180;
     public bool IsModal => false;

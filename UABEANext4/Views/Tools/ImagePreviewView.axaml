@@ -45,9 +45,9 @@
                 <Button Grid.Column="1"
                         Classes="toolbar"
                         Command="{Binding ImagePreview.CycleBackgroundCommand}"
-                        ToolTip.Tip="Cycle background color (Alpha, Checker, Black, White, Gray)">
+                        ToolTip.Tip="切换背景（透明、棋盘格、黑、白、灰）">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <TextBlock Text="BG:" FontSize="11" VerticalAlignment="Center" Opacity="0.6"/>
+                        <TextBlock Text="背景" FontSize="11" VerticalAlignment="Center" Opacity="0.6"/>
                         <TextBlock Text="{Binding ImagePreview.CurrentBgLabel}"
                                    FontSize="11"
                                    FontWeight="Bold"

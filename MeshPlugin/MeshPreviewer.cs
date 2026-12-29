@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET.Extra;
+using AssetsTools.NET.Extra;
 using Avalonia.Media.Imaging;
 using UABEANext4.AssetWorkspace;
 using UABEANext4.Logic.Mesh;
@@ -7,8 +7,8 @@ using UABEANext4.Plugins;
 namespace MeshPlugin;
 public class MeshPreviewer : IUavPluginPreviewer
 {
-    public string Name => "Preview Mesh";
-    public string Description => "Preview Meshes";
+    public string Name => "预览网格";
+    public string Description => "预览网格资源";
 
     private static bool IsGameObjectWithMeshFilter(Workspace workspace, AssetInst goAsset)
     {
@@ -84,7 +84,7 @@ public class MeshPreviewer : IUavPluginPreviewer
                 var maybeMeshAsset = GetMeshFromGameObject(workspace, selection);
                 if (maybeMeshAsset is null)
                 {
-                    error = "No preview available (mesh couldn't be loaded).";
+                    error = "无法加载网格，预览不可用。";
                     return null;
                 }
 
@@ -94,11 +94,11 @@ public class MeshPreviewer : IUavPluginPreviewer
             var meshBf = workspace.GetBaseField(selection);
             if (meshBf == null)
             {
-                error = "No preview available (mesh base field couldn't be loaded).";
+                error = "无法读取网格字段，预览不可用。";
                 return null;
             }
 
-            var version = new UnityVersion(selection.FileInstance.file.Metadata.UnityVersion);
+            var version = workspace.ReaderFor(selection.FileInstance).ClassDatabase?.Header.Version ?? new UnityVersion(selection.FileInstance.file.Metadata.UnityVersion);
             var meshObj = new MeshObj(selection.FileInstance, meshBf, version);
 
             error = null;
@@ -106,7 +106,7 @@ public class MeshPreviewer : IUavPluginPreviewer
         }
         catch (Exception ex)
         {
-            error = $"Mesh failed to decode due to an error. Exception:\n{ex}";
+            error = $"网格解码失败。\n{ex}";
             return null;
         }
     }

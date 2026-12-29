@@ -46,7 +46,7 @@ public partial class HierarchyToolViewModel : Tool
         Workspace = new Workspace(new DummyDialogService(), new ConfigurationValues());
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "对象层级";
     }
 
     public HierarchyToolViewModel(Workspace workspace)
@@ -54,7 +54,7 @@ public partial class HierarchyToolViewModel : Tool
         Workspace = workspace;
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "对象层级";
 
         WeakReferenceMessenger.Default.Register<AssetsSelectedMessage>(this, OnAssetsSelected);
         WeakReferenceMessenger.Default.Register<AssetsUpdatedMessage>(this, OnAssetsUpdated);

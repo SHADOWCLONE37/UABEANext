@@ -14,7 +14,7 @@ public partial class ImagePreviewViewModel : ViewModelBase
     private Bitmap? _image;
 
     [ObservableProperty]
-    private string _imageInfo = "No image";
+    private string _imageInfo = "无图像";
 
     [ObservableProperty]
     private double _zoomLevel = 1.0;
@@ -68,16 +68,16 @@ public partial class ImagePreviewViewModel : ViewModelBase
             ImageInfo = $"{bitmap.PixelSize.Width} x {bitmap.PixelSize.Height} px";
             if (textureFormat.HasValue)
             {
-                TextureFormat = $"Format: {textureFormat.Value}";
+                TextureFormat = $"格式：{textureFormat.Value}";
             }
             else
             {
-                TextureFormat = "Unknown Format";
+                TextureFormat = "未知格式";
             }
         }
         else
         {
-            ImageInfo = "No image";
+            ImageInfo = "无图像";
             ZoomLevel = 1.0;
             OnPropertyChanged(nameof(ZoomLevelY));
         }

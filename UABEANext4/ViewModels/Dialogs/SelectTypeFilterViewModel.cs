@@ -16,7 +16,7 @@ public partial class SelectTypeFilterViewModel : ViewModelBase, IDialogAware<IEn
     [ObservableProperty]
     public ObservableCollection<TypeFilterTypeEntry> _filterTypes = [];
 
-    public string Title => "Select Type Filter";
+    public string Title => "选择类型";
     public int Width => 400;
     public int Height => 500;
 
@@ -235,7 +235,7 @@ public partial class TypeFilterTypeEntry : ObservableObject
         {
             TypeId = typeId,
             DisplayText = Enum.GetName(typeof(AssetClassID), typeId)
-                ?? $"Unknown #{typeId}",
+                ?? $"未知 #{typeId}",
             ScriptRef = null
         };
     }

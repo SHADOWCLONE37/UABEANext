@@ -11,7 +11,7 @@ public partial class SettingsViewModel : ViewModelBase, IDialogAware
     [ObservableProperty]
     private ObservableCollection<ConfigurationItemBase> _configItems = [];
 
-    public string Title => "Settings";
+    public string Title => "设置";
     public int Width => 350;
     public int Height => 550;
     public bool IsModal => true;

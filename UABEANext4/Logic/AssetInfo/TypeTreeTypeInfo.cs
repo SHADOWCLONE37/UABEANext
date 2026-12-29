@@ -21,7 +21,7 @@ public class TypeTreeTypeInfo
     {
         TtType = ttType;
 
-        Name = GetTypeName(manager, fileInst, ttType) ?? "UNKNOWN";
+        Name = GetTypeName(manager, fileInst, ttType) ?? "未知";
         if (GetScriptIndexAndName(manager, fileInst, ttType, out ushort index, out string? name))
         {
             ScriptName = name;
@@ -29,7 +29,7 @@ public class TypeTreeTypeInfo
         }
         else
         {
-            ScriptName = "UNKNOWN";
+            ScriptName = "未知";
             ScriptId = ushort.MaxValue;
         }
     }

@@ -221,7 +221,7 @@ public class MeshPreviewerControl : OpenGlControlBase, ICustomHitTest
         string infoLog = _gl.GetShaderInfoLog(shaderHnd);
         if (!string.IsNullOrWhiteSpace(infoLog))
         {
-            throw new Exception($"Error compiling shader of type {shaderType}, failed with error {infoLog}");
+            throw new Exception($"编译 {shaderType} 着色器失败。{infoLog}");
         }
 
         return shaderHnd;

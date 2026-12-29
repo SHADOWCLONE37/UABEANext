@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -49,7 +49,7 @@ public partial class MainViewModel : ViewModelBase
     public Workspace Workspace { get; }
 
     // window properties
-    private const string DefaultWindowTitle = "UABEANext";
+    private const string DefaultWindowTitle = "UABEANext 中文版";
 
     [ObservableProperty]
     private string _windowTitle = DefaultWindowTitle;
@@ -220,7 +220,7 @@ public partial class MainViewModel : ViewModelBase
     #region Menu items
     public async Task OpenFiles(IEnumerable<string?> paths)
     {
-        var databaseStartedUnloaded = Workspace.Manager.ClassDatabase == null;
+        var previous = Workspace.RootItemsSnapshot.ToHashSet();
 
         var filePaths = new List<string>();
         foreach (var path in paths)
@@ -254,7 +254,7 @@ public partial class MainViewModel : ViewModelBase
         var duplicateFilesList = new List<DuplicateLoadInfo>();
         var stackTraceSb = new StringBuilder();
 
-        using (var progress = await ProgressSvc.BeginAsync(filePaths.Count, "Loading files..."))
+        using (var progress = await ProgressSvc.BeginAsync(filePaths.Count, "正在加载文件…"))
         {
             await Task.Run(() =>
             {
@@ -275,7 +275,7 @@ public partial class MainViewModel : ViewModelBase
                                 Workspace.LoadAnyFile(fileStream, startLoadOrder + (int)index);
 
                                 anyLoaded = true;
-                                progress.Increment("Loaded " + Path.GetFileName(fileName));
+                                progress.Increment("已加载 " + Path.GetFileName(fileName));
                             }
                             catch (DuplicateWorkspaceFileException dupEx)
                             {
@@ -284,11 +284,11 @@ public partial class MainViewModel : ViewModelBase
                                     duplicateFilesList.Add(dupEx.Info);
                                 }
 
-                                progress.Increment("Skipping " + Path.GetFileName(fileName));
+                                progress.Increment("已跳过 " + Path.GetFileName(fileName));
                             }
                             catch (Exception ex)
                             {
-                                progress.Increment("Skipping " + Path.GetFileName(fileName));
+                                progress.Increment("已跳过 " + Path.GetFileName(fileName));
 
                                 lock (stackTraceSb)
                                 {
@@ -299,9 +299,9 @@ public partial class MainViewModel : ViewModelBase
                     });
 
                     if (anyLoaded)
-                        progress.Complete("Done");
+                        progress.Complete("完成");
                     else
-                        progress.Complete("All files skipped, nothing loaded");
+                        progress.Complete("所有文件均已跳过。");
                 }
                 finally
                 {
@@ -319,7 +319,7 @@ public partial class MainViewModel : ViewModelBase
             var fullErrorSb = new StringBuilder();
             if (duplicateFilesList.Count > 0)
             {
-                fullErrorSb.AppendLine("Duplicate files skipped:");
+                fullErrorSb.AppendLine("已跳过以下重复文件");
                 foreach (var duplicateFileInfo in duplicateFilesList)
                 {
                     fullErrorSb.AppendLine($"- {duplicateFileInfo.DisplayLine}");
@@ -328,15 +328,15 @@ public partial class MainViewModel : ViewModelBase
 
             if (stackTraceSb.Length > 0)
             {
-                fullErrorSb.AppendLine("Exceptions from files that failed to load:");
+                fullErrorSb.AppendLine("文件加载失败，异常信息如下");
                 fullErrorSb.Append(stackTraceSb);
             }
 
             var fullErrorStr = fullErrorSb.ToString().TrimEnd('\r', '\n');
-            await _dialogSvc.ShowMessageBox("Some files failed to load", fullErrorStr);
+            await _dialogSvc.ShowMessageBox("部分文件加载失败", fullErrorStr);
         }
 
-        LoadDatabaseOrAskUser(databaseStartedUnloaded);
+        await LoadDatabaseOrAskUser(previous);
     }
 
     public async void FileOpen()
@@ -349,10 +349,10 @@ public partial class MainViewModel : ViewModelBase
 
         var result = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open a file",
+            Title = "打开文件",
             FileTypeFilter =
             [
-                new FilePickerFileType("All files (*.*)") { Patterns = [ "*" ] }
+                new FilePickerFileType("所有文件 (*.*)") { Patterns = [ "*" ] }
             ],
             AllowMultiple = true
         });
@@ -371,7 +371,7 @@ public partial class MainViewModel : ViewModelBase
 
         var result = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Open a folder",
+            Title = "打开文件夹",
             AllowMultiple = true
         });
 
@@ -432,17 +432,17 @@ public partial class MainViewModel : ViewModelBase
             if (fileInstsToReload.Count == 0)
             {
                 if (someFailed)
-                    ProgressSvc.SetText("All files failed to save (check if you have write access?)");
+                    ProgressSvc.SetText("保存全部失败，请检查写入权限。");
                 else
-                    ProgressSvc.SetText("No files open to save");
+                    ProgressSvc.SetText("没有可保存的文件");
             }
             else
             {
                 await ReloadAssetDocuments(fileInstsToReload);
                 if (someFailed)
-                    ProgressSvc.SetText("Saved (some failed), with open saved files reloaded");
+                    ProgressSvc.SetText("部分保存失败，已重新加载保存成功的文件。");
                 else
-                    ProgressSvc.SetText("Saved, with open saved files reloaded");
+                    ProgressSvc.SetText("保存完成，已重新加载文件。");
             }
         }
         finally
@@ -473,7 +473,7 @@ public partial class MainViewModel : ViewModelBase
                 await Workspace.SaveAs(item);
             }
 
-            ProgressSvc.SetText("Saved");
+            ProgressSvc.SetText("已保存");
         }
         finally
         {
@@ -636,7 +636,7 @@ public partial class MainViewModel : ViewModelBase
                 return null;
 
             document = _vmFac.AssetDocument(Workspace, loadContainers);
-            document.Title = $"{mainFileInst.name} and {assetsFileItems.Count - 1} other files";
+            document.Title = $"{mainFileInst.name} 等 {assetsFileItems.Count} 个文件";
             document.Id = mainFileInst.name;
 
             _lastLoadedFiles = assetsFileItems!;
@@ -768,7 +768,7 @@ public partial class MainViewModel : ViewModelBase
 
         if (asset is null)
         {
-            await _dialogSvc.ShowMessageBox("Error", $"Couldn't find asset {message.PathId} in {message.FileName} after opening it.");
+            await _dialogSvc.ShowMessageBox("错误", $"打开 {message.FileName} 后未找到资源 {message.PathId}。");
             return;
         }
 
@@ -822,7 +822,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         // give up
-        await _dialogSvc.ShowMessageBox("Error", "Couldn't find asset document to show this asset in.");
+        await _dialogSvc.ShowMessageBox("错误", "找不到可显示该资源的标签页。");
         return;
 
     finish:
@@ -841,51 +841,28 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    private async void LoadDatabaseOrAskUser(bool databaseStartedUnloaded)
+    private async Task LoadDatabaseOrAskUser(HashSet<WorkspaceItem> previous)
     {
-        if (Workspace.Manager.ClassDatabase is null)
+        var versions = new HashSet<string>();
+        foreach (var root in Workspace.RootItemsSnapshot)
         {
-            var anySerializedItems = false;
-            foreach (var rootItem in Workspace.RootItemsSnapshot)
+            foreach (var item in root.Children.Prepend(root))
             {
-                if (rootItem.ObjectType == WorkspaceItemType.AssetsFile)
+                if (item.Object is not AssetsFileInstance file) continue;
+                var db = Workspace.ReaderFor(file).ClassDatabase;
+                if (db == null && !previous.Contains(root))
                 {
-                    anySerializedItems = true;
-                    break;
-                }
-                else if (rootItem.ObjectType == WorkspaceItemType.BundleFile)
-                {
-                    foreach (var childItem in rootItem.Children)
+                    var version = await _dialogSvc.ShowDialog(new VersionSelectViewModel { FileLabel = root.Name + " / " + file.name });
+                    if (version != null)
                     {
-                        if (rootItem.ObjectType == WorkspaceItemType.AssetsFile)
-                        {
-                            anySerializedItems = true;
-                            break;
-                        }
+                        Workspace.SelectVersion(file, version);
+                        db = Workspace.ReaderFor(file).ClassDatabase;
                     }
                 }
-
-                if (anySerializedItems)
-                {
-                    break;
-                }
-            }
-
-            if (anySerializedItems)
-            {
-                var version = await _dialogSvc.ShowDialog(new VersionSelectViewModel());
-                if (version is not null)
-                {
-                    Workspace.Manager.LoadClassDatabaseFromPackage(version);
-                }
+                versions.Add(db?.Header.Version.ToString() ?? "未知");
             }
         }
-
-        if (Workspace.Manager.ClassDatabase is not null && databaseStartedUnloaded)
-        {
-            var cldbVersion = Workspace.Manager.ClassDatabase.Header.Version.ToString();
-            WindowTitle = $"{DefaultWindowTitle} (workspace ver {cldbVersion})";
-        }
+        WindowTitle = versions.Count == 0 ? DefaultWindowTitle : $"{DefaultWindowTitle}  ·  Unity {string.Join(" / ", versions)}";
     }
 
     public void ShowAssetInfoDialog()
@@ -928,7 +905,7 @@ public partial class MainViewModel : ViewModelBase
 
         var scanDirPickResult = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Open a folder to scan",
+            Title = "选择扫描目录",
             AllowMultiple = true
         });
 
@@ -946,11 +923,11 @@ public partial class MainViewModel : ViewModelBase
         var cabMapsPathLoc = await storageProvider.TryGetFolderFromPathAsync(cabMapsPath);
         var saveMapPickResult = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save CAB map",
+            Title = "保存 CAB 映射表",
             FileTypeChoices =
             [
-                new FilePickerFileType("UABEA CABMap (*.ucm)") { Patterns = ["*.ucm"] },
-                new FilePickerFileType("All files (*.*)") { Patterns = ["*"] }
+                new FilePickerFileType("UABEA CAB 映射表 (*.ucm)") { Patterns = ["*.ucm"] },
+                new FilePickerFileType("所有文件 (*.*)") { Patterns = ["*"] }
             ],
             SuggestedStartLocation = cabMapsPathLoc,
             SuggestedFileName = "cabmap.ucm",
@@ -964,7 +941,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         ProgressSvc.Clear();
-        ProgressSvc.SetText("Scanning for CAB map...");
+        ProgressSvc.SetText("正在扫描 CAB 映射…");
 
         var cabMapFile = new CabMapFile();
         var scanResult = await Task.Run(() =>
@@ -992,23 +969,23 @@ public partial class MainViewModel : ViewModelBase
             var fullErrorSb = new StringBuilder();
             if (scanResult.DuplicateFiles.Count > 0)
             {
-                fullErrorSb.AppendLine("Duplicate files skipped:");
+                fullErrorSb.AppendLine("已跳过以下重复文件");
                 foreach (var (key, filePath) in scanResult.DuplicateFiles)
                 {
-                    fullErrorSb.AppendLine($"- Tried to scan {key} from {filePath} but it was already seen.");
+                    fullErrorSb.AppendLine($"- 扫描 {filePath} 时发现重复项目 {key}。");
                 }
             }
 
             if (scanResult.FailedFiles.Count > 0)
             {
-                fullErrorSb.AppendLine("Files that failed to scan:");
+                fullErrorSb.AppendLine("以下文件扫描失败");
                 foreach (var filePath in scanResult.FailedFiles)
                 {
-                    fullErrorSb.AppendLine($"- Failed while reading {filePath}.");
+                    fullErrorSb.AppendLine($"- 读取 {filePath} 失败。");
                 }
             }
 
-            await _dialogSvc.ShowMessageBox("Some files weren't added to the CAB map", fullErrorSb.ToString().TrimEnd('\r', '\n'));
+            await _dialogSvc.ShowMessageBox("部分文件未加入 CAB 映射表", fullErrorSb.ToString().TrimEnd('\r', '\n'));
         }
     }
 
@@ -1022,11 +999,11 @@ public partial class MainViewModel : ViewModelBase
 
         var result = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Load CAB map",
+            Title = "加载 CAB 映射表",
             FileTypeFilter =
             [
-                new FilePickerFileType("UABEA CABMap (*.ucm)") { Patterns = ["*.ucm"] },
-                new FilePickerFileType("All files (*.*)") { Patterns = ["*"] }
+                new FilePickerFileType("UABEA CAB 映射表 (*.ucm)") { Patterns = ["*.ucm"] },
+                new FilePickerFileType("所有文件 (*.*)") { Patterns = ["*"] }
             ],
             AllowMultiple = true
         });

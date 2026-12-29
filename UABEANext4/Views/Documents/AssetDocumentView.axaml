@@ -48,31 +48,31 @@
                 <Button Classes="toolbar" Command="{Binding ViewScene}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-view-scene.png" />
-                        <TextBlock Text="View Scene" VerticalAlignment="Center"/>
+                        <TextBlock Text="查看场景" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Classes="toolbar" Command="{Binding Export}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-export-asset.png" />
-                        <TextBlock Text="Export" VerticalAlignment="Center"/>
+                        <TextBlock Text="导出" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Classes="toolbar" Command="{Binding Import}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-import-asset.png" />
-                        <TextBlock Text="Import" VerticalAlignment="Center"/>
+                        <TextBlock Text="导入" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Classes="toolbar" Command="{Binding EditDump}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-view-info.png" />
-                        <TextBlock Text="Edit Data" VerticalAlignment="Center"/>
+                        <TextBlock Text="编辑数据" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Classes="toolbar" Command="{Binding ShowPlugins}" Name="showPluginsBtn">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-plugins.png" />
-                        <TextBlock Text="Plugins" VerticalAlignment="Center"/>
+                        <TextBlock Text="插件" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button.Flyout>
                         <MenuFlyout ItemsSource="{Binding PluginsItems}">
@@ -89,35 +89,37 @@
                 <Button Classes="toolbar" Command="{Binding AddAsset}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-add-asset.png" />
-                        <TextBlock Text="Add" VerticalAlignment="Center"/>
+                        <TextBlock Text="添加" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Classes="toolbar" Command="{Binding RemoveAsset}">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="avares://UABEANext4/Assets/Icons/action-remove-asset.png" />
-                        <TextBlock Text="Remove" VerticalAlignment="Center"/>
+                        <TextBlock Text="移除" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
+                <Button Classes="toolbar" Command="{Binding CopyPhysics}" Content="复制物理树" ToolTip.Tip="解析所选物体及子物体的刚体、关节和基础碰撞体"/>
+                <Button Classes="toolbar" Command="{Binding PastePhysics}" Content="挂接物理" ToolTip.Tip="把复制的物理子树挂到所选物体下，自动重建引用和预加载表"/>
             </WrapPanel>
         </Border>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="4" Height="30" IsEnabled="{Binding !IsBusy}">
-            <TextBox Grid.Column="0" Text="{Binding SearchText}" PlaceholderText="Asset name search" VerticalContentAlignment="Center" />
+            <TextBox Grid.Column="0" Text="{Binding SearchText}" PlaceholderText="搜索资源名称" VerticalContentAlignment="Center" />
             <Button Grid.Column="1" Margin="4,0,0,0" Padding="10,0">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="avares://UABEANext4/Assets/Icons/action-filter.png" Width="14" Height="14" Margin="0,0,5,0" />
-                    <TextBlock VerticalAlignment="Center">Filters</TextBlock>
+                    <TextBlock VerticalAlignment="Center">筛选</TextBlock>
                 </StackPanel>
                 <Button.Flyout>
                     <Flyout>
                         <StackPanel Margin="5" Width="220">
-                            <TextBlock Margin="0,0,0,5" FontWeight="Bold">Filters</TextBlock>
-                            <Button Classes="outline" Command="{Binding SetTypeFilter}" HorizontalAlignment="Stretch">Set type filter</Button>
+                            <TextBlock Margin="0,0,0,5" FontWeight="Bold">筛选</TextBlock>
+                            <Button Classes="outline" Command="{Binding SetTypeFilter}" HorizontalAlignment="Stretch">按类型筛选</Button>
                             <Separator Margin="0,10" />
-                            <CheckBox IsChecked="{Binding IsSearchCaseSensitive}">Case sensitive</CheckBox>
+                            <CheckBox IsChecked="{Binding IsSearchCaseSensitive}">区分大小写</CheckBox>
                             <ListBox Classes="RadioButtonListBox" SelectedIndex="{Binding SearchKind}" Margin="0,5">
-                                <ListBoxItem>Plain search</ListBoxItem>
-                                <ListBoxItem>Regex search</ListBoxItem>
+                                <ListBoxItem>普通搜索</ListBoxItem>
+                                <ListBoxItem>正则搜索</ListBoxItem>
                             </ListBox>
                         </StackPanel>
                     </Flyout>
@@ -165,15 +167,15 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Name" MinWidth="150" Width="200" Binding="{Binding DisplayName}" x:DataType="ws:AssetInst"/>
-                    <DataGridTextColumn Header="Type" MinWidth="120" Width="120" Binding="{Binding Type, Converter={StaticResource AssetClassIDConverter}}" x:DataType="ws:AssetInst"/>
-                    <DataGridTextColumn Header="Container" MinWidth="100" Width="100" Binding="{Binding DisplayContainer}" x:DataType="ws:AssetInst" IsVisible="{Binding $parent[UserControl].((docs:AssetDocumentViewModel)DataContext).LoadContainers}"/>
-                    <DataGridTextColumn Header="Bundle Name" MinWidth="120" Width="150" Binding="{Binding BundleName}" x:DataType="ws:AssetInst" IsVisible="False"/>
-                    <DataGridTextColumn Header="File Name"  MinWidth="120" Width="150" Binding="{Binding FileName}" x:DataType="ws:AssetInst"/>
-                    <DataGridTextColumn Header="Path ID" MinWidth="130" Width="160" Binding="{Binding PathId}" x:DataType="ws:AssetInst"/>
-                    <!--<DataGridTextColumn Header="Offset" Binding="{Binding ByteOffset}" x:DataType="ws:AssetInst"/>-->
-                    <DataGridTextColumn Header="Size" MinWidth="80" Width="80" Binding="{Binding ByteSizeModified}" x:DataType="ws:AssetInst"/>
-                    <DataGridTextColumn Header="Modified" MinWidth="80" Width="80" Binding="{Binding ModifiedString}" x:DataType="ws:AssetInst"/>
+                    <DataGridTextColumn Header="名称" MinWidth="150" Width="200" Binding="{Binding DisplayName}" x:DataType="ws:AssetInst"/>
+                    <DataGridTextColumn Header="类型" MinWidth="120" Width="120" Binding="{Binding Type, Converter={StaticResource AssetClassIDConverter}}" x:DataType="ws:AssetInst"/>
+                    <DataGridTextColumn Header="容器路径" MinWidth="100" Width="100" Binding="{Binding DisplayContainer}" x:DataType="ws:AssetInst" IsVisible="{Binding $parent[UserControl].((docs:AssetDocumentViewModel)DataContext).LoadContainers}"/>
+                    <DataGridTextColumn Header="资源包名称" MinWidth="120" Width="150" Binding="{Binding BundleName}" x:DataType="ws:AssetInst" IsVisible="False"/>
+                    <DataGridTextColumn Header="文件名"  MinWidth="120" Width="150" Binding="{Binding FileName}" x:DataType="ws:AssetInst"/>
+                    <DataGridTextColumn Header="路径 ID" MinWidth="130" Width="160" Binding="{Binding PathId}" x:DataType="ws:AssetInst"/>
+                    <!--<DataGridTextColumn Header="偏移" Binding="{Binding ByteOffset}" x:DataType="ws:AssetInst"/>-->
+                    <DataGridTextColumn Header="大小" MinWidth="80" Width="80" Binding="{Binding ByteSizeModified}" x:DataType="ws:AssetInst"/>
+                    <DataGridTextColumn Header="已修改" MinWidth="80" Width="80" Binding="{Binding ModifiedString}" x:DataType="ws:AssetInst"/>
                 </DataGrid.Columns>
             </DataGrid>
 
@@ -189,7 +191,7 @@
                                  Height="4"
                                  Foreground="{DynamicResource SystemAccentColor}" />
 
-                    <TextBlock Text="Processing assets..."
+                    <TextBlock Text="正在处理资源…"
                                FontSize="14"
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource DockThemeForegroundBrush}">

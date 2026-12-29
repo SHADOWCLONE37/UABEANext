@@ -48,7 +48,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         SelectedItems = [];
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "工作区";
     }
 
     public WorkspaceExplorerToolViewModel(Workspace workspace,
@@ -60,7 +60,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         SelectedItems = [];
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "工作区";
     }
 
     public void SelectedItemsChanged(List<WorkspaceItem> value)
@@ -90,17 +90,17 @@ public partial class WorkspaceExplorerToolViewModel : Tool
 
     public async void EditBundleFiles()
     {
-        await _dialogSvc.ShowMessageBox("Not implemented", "Not implemented yet, come back later!");
+        await _dialogSvc.ShowMessageBox("暂未实现", "此功能暂未实现。");
     }
 
     public async void AddRemoveFilesFromBundle()
     {
-        await _dialogSvc.ShowMessageBox("Not implemented", "Not implemented yet, come back later!");
+        await _dialogSvc.ShowMessageBox("暂未实现", "此功能暂未实现。");
     }
 
     public async void ImportFilesIntoBundle()
     {
-        await _dialogSvc.ShowMessageBox("Not implemented", "Not implemented yet, come back later!");
+        await _dialogSvc.ShowMessageBox("暂未实现", "此功能暂未实现。");
     }
 
     public async void ExportFilesFromBundle()
@@ -113,7 +113,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
 
         var result = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
         {
-            Title = "Select export directory",
+            Title = "选择导出目录",
             AllowMultiple = false
         });
 
@@ -282,7 +282,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         if (showDefaultCm)
         {
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "No options available",
+                "没有可用选项",
                 new RelayCommand(() => { }),
                 null,
                 ApplicationExtensions.GetIconPath("action-view-info.png")
@@ -291,7 +291,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         if (showAddRemoveCm)
         {
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "Add/remove files",
+                "添加或移除文件",
                 new RelayCommand(AddRemoveFilesFromBundle),
                 null,
                 ApplicationExtensions.GetIconPath("action-add-asset.png")
@@ -300,7 +300,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         if (showRenameCm)
         {
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "Rename",
+                "重命名",
                 new RelayCommand(RenameItem),
                 null,
                 ApplicationExtensions.GetIconPath("action-edit.png")
@@ -309,7 +309,7 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         if (showUnloadCm)
         {
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "Unload",
+                "卸载",
                 new RelayCommand(UnloadItems),
                 null,
                 ApplicationExtensions.GetIconPath("action-unload.png")
@@ -318,13 +318,13 @@ public partial class WorkspaceExplorerToolViewModel : Tool
         if (showImportExportCm)
         {
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "Import",
+                "导入",
                 new RelayCommand(ImportFilesIntoBundle),
                 null,
                 ApplicationExtensions.GetIconPath("action-import-asset.png")
             ));
             ContextMenuItems.Add(new MenuOptionViewModel(
-                "Export",
+                "导出",
                 new RelayCommand(ExportFilesFromBundle),
                 null,
                 ApplicationExtensions.GetIconPath("action-export-asset.png")

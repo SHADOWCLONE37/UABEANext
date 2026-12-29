@@ -111,7 +111,7 @@ public class MeshObj
             VertexFormatV2.SInt16 => 2,
             VertexFormatV2.UInt32 => 4,
             VertexFormatV2.SInt32 => 4,
-            _ => throw new Exception($"Unknown format {format}")
+            _ => throw new Exception($"未知格式 {format}")
         };
     }
 
@@ -138,7 +138,7 @@ public class MeshObj
                 VertexFormatV1.SInt16 => VertexFormatV2.SInt16,
                 VertexFormatV1.UInt32 => VertexFormatV2.UInt32,
                 VertexFormatV1.SInt32 => VertexFormatV2.SInt32,
-                _ => throw new Exception($"Unknown format {format}")
+                _ => throw new Exception($"未知格式 {format}")
             };
         }
         else
@@ -150,7 +150,7 @@ public class MeshObj
                 VertexChannelFormat.Color => VertexFormatV2.UNorm8,
                 VertexChannelFormat.Byte => VertexFormatV2.UInt8,
                 VertexChannelFormat.UInt32 => VertexFormatV2.UInt32,
-                _ => throw new Exception($"Unknown format {format}")
+                _ => throw new Exception($"未知格式 {format}")
             };
         }
     }
@@ -216,7 +216,7 @@ public class MeshObj
             }
 
             var rootPath = Path.GetDirectoryName(fileInst.path)
-                ?? throw new FileNotFoundException("Can't find resS for mesh");
+                ?? throw new FileNotFoundException("找不到网格的 resS 文件");
 
             var fixedStreamPath = path;
 
@@ -251,7 +251,7 @@ public class MeshObj
             }
             else
             {
-                throw new FileNotFoundException("Can't find resS for mesh");
+                throw new FileNotFoundException("找不到网格的 resS 文件");
             }
         }
         else
@@ -401,7 +401,7 @@ public class MeshObj
                 return items;
             }
             default:
-                throw new Exception($"Unknown format {format}");
+                throw new Exception($"未知格式 {format}");
         }
     }
 
@@ -465,7 +465,7 @@ public class MeshObj
                 return items;
             }
             default:
-                throw new Exception($"Unknown format {format}");
+                throw new Exception($"未知格式 {format}");
         }
     }
 }

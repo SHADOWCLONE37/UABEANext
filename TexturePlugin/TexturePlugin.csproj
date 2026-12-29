@@ -73,6 +73,11 @@
     <Copy SourceFiles="$(TextureEncoderBinPath)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
     <Copy SourceFiles="$(CuttlefishBinPath)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
     <Copy SourceFiles="$(PVRTexToolBinDir)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
+    <!-- Windows must also resolve the encoder and its native dependencies
+         when the host is started from a different working directory. -->
+    <Copy Condition="'$(UABEANativeConfig)' == 'win-x64'"
+          SourceFiles="$(TextureEncoderBinPath);$(CuttlefishBinPath);$(PVRTexToolBinDir)"
+          DestinationFolder="$(UABEABinDir)" SkipUnchangedFiles="true" />
 
     <!-- copy textureplugin -->
     <Copy SourceFiles="$(OutputPath)TexturePlugin.dll" DestinationFolder="$(UABEABinDir)plugins" ContinueOnError="true" />
@@ -88,6 +93,11 @@
     <Copy SourceFiles="$(TextureEncoderBinPath)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
     <Copy SourceFiles="$(CuttlefishBinPath)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
     <Copy SourceFiles="$(PVRTexToolBinDir)" DestinationFolder="$(UABEABinDir)runtimes\$(UABEANativeConfig)\native" ContinueOnError="true" />
+    <!-- Windows must also resolve the encoder and its native dependencies
+         when the host is started from a different working directory. -->
+    <Copy Condition="'$(UABEANativeConfig)' == 'win-x64'"
+          SourceFiles="$(TextureEncoderBinPath);$(CuttlefishBinPath);$(PVRTexToolBinDir)"
+          DestinationFolder="$(UABEABinDir)" SkipUnchangedFiles="true" />
 
     <!-- copy textureplugin -->
     <Copy SourceFiles="$(OutputPath)TexturePlugin.dll" DestinationFolder="$(UABEABinDir)plugins" ContinueOnError="true" />

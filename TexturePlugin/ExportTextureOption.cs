@@ -13,8 +13,8 @@ namespace TexturePlugin;
 
 public class ExportTextureOption : IUavPluginOption
 {
-    public string Name => "Export Texture2D/Sprite";
-    public string Description => "Exports Texture2D/Sprites to png/tga/bmp/jpg";
+    public string Name => "导出贴图或精灵";
+    public string Description => "将贴图或精灵导出为 PNG、TGA、BMP 或 JPG";
     public UavPluginMode Options => UavPluginMode.Export;
 
     public bool SupportsSelection(Workspace workspace, UavPluginMode mode, IList<AssetInst> selection)
@@ -59,7 +59,7 @@ public class ExportTextureOption : IUavPluginOption
 
         var dir = await funcs.ShowOpenFolderDialog(new FolderPickerOpenOptions()
         {
-            Title = "Select export directory"
+            Title = "选择导出目录"
         });
 
         if (dir == null)
@@ -82,7 +82,7 @@ public class ExportTextureOption : IUavPluginOption
                 var texBaseField = TextureHelper.GetByteArrayTexture(workspace, asset);
                 if (texBaseField == null)
                 {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to read");
+                    errorBuilder.AppendLine($"[{errorAssetName}]: 读取失败");
                     continue;
                 }
 
@@ -107,7 +107,7 @@ public class ExportTextureOption : IUavPluginOption
                 bool success = texFile.DecodeTextureImage(encTextureData, outputStream, exportType);
                 if (!success)
                 {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to decode or write image to disk (missing resS, invalid texture format, etc.)");
+                    errorBuilder.AppendLine($"[{errorAssetName}]: 贴图解码或写入失败 (缺少 resS 或贴图格式无效, etc.)");
                 }
             }
             else if (asset.Type == AssetClassID.Sprite)
@@ -118,7 +118,7 @@ public class ExportTextureOption : IUavPluginOption
                 byte[]? decTextureData = texLoader.GetSpriteRawBytes(workspace, asset, fullCrop, out var _, out var width, out var height);
                 if (decTextureData == null)
                 {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to decode (missing resS, invalid texture format, invalid sprite, etc.)");
+                    errorBuilder.AppendLine($"[{errorAssetName}]: 解码失败 (缺少 resS 或贴图格式无效, 精灵无效等)");
                     continue;
                 }
 
@@ -134,14 +134,14 @@ public class ExportTextureOption : IUavPluginOption
                 using FileStream outputStream = File.OpenWrite(Path.Combine(dir, filePath));
                 if (!TextureOperations.WriteRawImage(decTextureData, width, height, outputStream, exportType))
                 {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to write image to disk");
+                    errorBuilder.AppendLine($"[{errorAssetName}]: 写入图像失败");
                 }
             }
         }
 
         if (emptyTextureCount == selection.Count)
         {
-            await funcs.ShowMessageDialog("Error", "All textures are empty. No textures were exported.");
+            await funcs.ShowMessageDialog("错误", "所有贴图都为空，未导出任何文件。");
             return false;
         }
 
@@ -149,7 +149,7 @@ public class ExportTextureOption : IUavPluginOption
         {
             string[] firstLines = errorBuilder.ToString().Split('\n').Take(20).ToArray();
             string firstLinesStr = string.Join('\n', firstLines);
-            await funcs.ShowMessageDialog("Error", firstLinesStr);
+            await funcs.ShowMessageDialog("错误", firstLinesStr);
         }
 
         return true;
@@ -178,7 +178,7 @@ public class ExportTextureOption : IUavPluginOption
         // 0x0 texture, usually called like Font Texture or something
         if (texFile.m_Width == 0 && texFile.m_Height == 0)
         {
-            await funcs.ShowMessageDialog("Error", "Texture size is 0x0 which is not exportable.");
+            await funcs.ShowMessageDialog("错误", "贴图尺寸为 0×0，无法导出。");
             return false;
         }
 
@@ -196,7 +196,7 @@ public class ExportTextureOption : IUavPluginOption
         if (!texFile.DecodeTextureImage(encTextureData, outputStream, exportType))
         {
             string errorAssetName = $"{Path.GetFileName(asset.FileInstance.path)}/{asset.PathId}";
-            await funcs.ShowMessageDialog("Error", $"[{errorAssetName}]: failed to decode (missing resS, invalid texture format, etc.)");
+            await funcs.ShowMessageDialog("错误", $"[{errorAssetName}]: 解码失败 (缺少 resS 或贴图格式无效, etc.)");
             return false;
         }
 
@@ -221,7 +221,7 @@ public class ExportTextureOption : IUavPluginOption
         byte[]? decTextureData = texLoader.GetSpriteRawBytes(workspace, asset, fullCrop, out var _, out var width, out var height);
         if (decTextureData == null)
         {
-            await funcs.ShowMessageDialog("Error", $"[{errorAssetName}]: failed to decode (missing resS, invalid texture format, invalid sprite, etc.)");
+            await funcs.ShowMessageDialog("错误", $"[{errorAssetName}]: 解码失败 (缺少 resS 或贴图格式无效, 精灵无效等)");
             return false;
         }
 
@@ -234,7 +234,7 @@ public class ExportTextureOption : IUavPluginOption
         using FileStream outputStream = File.OpenWrite(filePath);
         if (!TextureOperations.WriteRawImage(decTextureData, width, height, outputStream, exportType))
         {
-            await funcs.ShowMessageDialog("Error", $"[{errorAssetName}]: failed to write image to disk");
+            await funcs.ShowMessageDialog("错误", $"[{errorAssetName}]: 写入图像失败");
             return false;
         }
 
@@ -246,13 +246,13 @@ public class ExportTextureOption : IUavPluginOption
         bool exportJustNames = workspace.ConfigSettings.ExportImportJustNames;
         return funcs.ShowSaveFileDialog(new FilePickerSaveOptions()
         {
-            Title = "Save texture",
+            Title = "保存贴图",
             FileTypeChoices =
             [
-                new("PNG file") { Patterns = ["*.png"] },
-                new("BMP file") { Patterns = ["*.bmp"] },
-                new("JPG file") { Patterns = ["*.jpg", "*.jpeg"] },
-                new("TGA file") { Patterns = ["*.tga"] },
+                new("PNG 文件") { Patterns = ["*.png"] },
+                new("BMP 文件") { Patterns = ["*.bmp"] },
+                new("JPG 文件") { Patterns = ["*.jpg", "*.jpeg"] },
+                new("TGA 文件") { Patterns = ["*.tga"] },
             ],
             SuggestedFileName = AssetNamer.GetAssetFileName(asset, assetName, string.Empty, exportJustNames),
             DefaultExtension = "png"

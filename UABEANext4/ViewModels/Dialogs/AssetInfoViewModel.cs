@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET.Extra;
+using AssetsTools.NET.Extra;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
@@ -32,7 +32,10 @@ public partial class AssetInfoViewModel : ViewModelBase, IDialogAware
                 return;
             }
 
-            GeneralInfo = new GeneralInfo(inst);
+            var info = new GeneralInfo(inst);
+            if (info.EngineVersion.StartsWith("0.0.0"))
+                info.EngineVersion += $"（解析版本 {_workspace.ReaderFor(inst).ClassDatabase?.Header.Version.ToString() ?? "未选择"}）";
+            GeneralInfo = info;
             TypeTreeInfo = new TypeTreeInfo(_workspace, inst);
             ExternalsInfo = new ExternalInfo(_workspace, inst, _vmFac, _dialogSvc);
             ScriptsInfo = new ScriptInfo(_workspace, inst);
@@ -53,7 +56,22 @@ public partial class AssetInfoViewModel : ViewModelBase, IDialogAware
     private readonly ViewModelFactory _vmFac;
     private readonly IDialogService _dialogSvc;
 
-    public string Title => "Asset Info";
+    public async void ChooseVersion()
+    {
+        var item = SelectedItem;
+        if (item?.Object is not AssetsFileInstance file) return;
+        if (!file.file.Metadata.UnityVersion.StartsWith("0.0.0"))
+        {
+            await _dialogSvc.ShowMessageBox("引擎版本", "此文件保留了原始版本号，当前使用文件自带版本。");
+            return;
+        }
+        var input = await _dialogSvc.ShowDialog(new VersionSelectViewModel { FileLabel = file.name });
+        if (input == null) return;
+        _workspace.SelectVersion(file,input);
+        SelectedItem = item;
+    }
+
+    public string Title => "资源信息";
     public int Width => 650;
     public int Height => 500;
 

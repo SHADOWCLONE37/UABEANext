@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using AvaloniaEdit.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -38,7 +38,7 @@ public partial class AddAssetViewModel : ViewModelBaseValidator, IDialogAware<Ad
     [ObservableProperty]
     public bool _isScript = false;
 
-    public string Title => "Add Asset";
+    public string Title => "添加资源";
     public int Width => 420;
     public int Height => 200;
     public bool IsModal => true;
@@ -84,18 +84,18 @@ public partial class AddAssetViewModel : ViewModelBaseValidator, IDialogAware<Ad
 
         if (!long.TryParse(pathIdStr, out var pathId))
         {
-            return new("Path ID must be a long");
+            return new("路径 ID 必须为长整数");
         }
 
         if (pathId == 0)
         {
-            return new("Zero is not a valid path ID");
+            return new("路径 ID 不能为零");
         }
 
         var info = vm.SelectedFile?.file.GetAssetInfo(pathId);
         if (info != null)
         {
-            return new("Path ID already exists in file");
+            return new("该路径 ID 已存在");
         }
 
         return ValidationResult.Success;
@@ -110,7 +110,7 @@ public partial class AddAssetViewModel : ViewModelBaseValidator, IDialogAware<Ad
 
         if (!vm.TryParseTypeId(typeStr, false, out _, out _))
         {
-            return new("Class ID must be an int or a valid class name");
+            return new("请填写整数类型 ID 或有效类名");
         }
 
         return ValidationResult.Success;
@@ -181,7 +181,7 @@ public partial class AddAssetViewModel : ViewModelBaseValidator, IDialogAware<Ad
     {
         tempField = null;
 
-        ClassDatabaseFile? cldb = (ClassDatabaseFile?)_workspace.Manager.ClassDatabase;
+        ClassDatabaseFile? cldb = SelectedFile == null ? null : _workspace.ReaderFor(SelectedFile).ClassDatabase;
         if (cldb == null)
         {
             typeId = -1;
@@ -299,7 +299,7 @@ public partial class AddAssetViewModel : ViewModelBaseValidator, IDialogAware<Ad
 
     private async Task ShowInvalidOptionsBox()
     {
-        await _dialogSvc.ShowMessageBox("Error", "Invalid options provided.");
+        await _dialogSvc.ShowMessageBox("错误", "选项无效。");
     }
 
     public void BtnCancel_Click()

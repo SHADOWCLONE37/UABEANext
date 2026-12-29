@@ -12,8 +12,8 @@ namespace AudioPlugin;
 
 public class ExportAudioOption : IUavPluginOption
 {
-    public string Name => "Export AudioClip";
-    public string Description => "Exports AudioClips to their respective format";
+    public string Name => "导出音频";
+    public string Description => "按原格式导出音频";
     public UavPluginMode Options => UavPluginMode.Export;
 
     public bool SupportsSelection(Workspace workspace, UavPluginMode mode, IList<AssetInst> selection)
@@ -43,7 +43,7 @@ public class ExportAudioOption : IUavPluginOption
     {
         var dir = await funcs.ShowOpenFolderDialog(new FolderPickerOpenOptions()
         {
-            Title = "Select export directory"
+            Title = "选择导出目录"
         });
 
         if (dir == null)
@@ -58,7 +58,7 @@ public class ExportAudioOption : IUavPluginOption
             AssetTypeValueField? baseField = workspace.GetBaseField(asset);
             if (baseField == null)
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to read");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 读取失败");
                 continue;
             }
 
@@ -103,7 +103,7 @@ public class ExportAudioOption : IUavPluginOption
         {
             string[] firstLines = errorBuilder.ToString().Split('\n').Take(20).ToArray();
             string firstLinesStr = string.Join('\n', firstLines);
-            await funcs.ShowMessageDialog("Error", firstLinesStr);
+            await funcs.ShowMessageDialog("错误", firstLinesStr);
         }
 
         return true;
@@ -115,7 +115,7 @@ public class ExportAudioOption : IUavPluginOption
         AssetTypeValueField? baseField = workspace.GetBaseField(asset);
         if (baseField == null)
         {
-            await funcs.ShowMessageDialog("Error", "Failed to read AudioClip");
+            await funcs.ShowMessageDialog("错误", "读取音频失败");
             return false;
         }
 
@@ -126,7 +126,7 @@ public class ExportAudioOption : IUavPluginOption
         bool exportJustNames = workspace.ConfigSettings.ExportImportJustNames;
         var filePath = await funcs.ShowSaveFileDialog(new FilePickerSaveOptions()
         {
-            Title = "Save audioclip",
+            Title = "保存音频",
             FileTypeChoices = new List<FilePickerFileType>()
             {
                 new FilePickerFileType($"{extension.ToUpper()} file (*.{extension})") { Patterns = new List<string>() { "*." + extension } }

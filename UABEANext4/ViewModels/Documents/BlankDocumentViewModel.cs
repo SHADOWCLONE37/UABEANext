@@ -9,6 +9,6 @@ public partial class BlankDocumentViewModel : Document
     public BlankDocumentViewModel()
     {
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "新标签页";
     }
 }

@@ -31,10 +31,10 @@ public class AssetDataTreeView : TreeView
 
     public AssetDataTreeView() : base()
     {
-        menuEditAsset = new MenuItem() { Header = "Edit Asset" };
-        menuVisitAsset = new MenuItem() { Header = "Visit Asset" };
-        menuExpandSel = new MenuItem() { Header = "Expand Selection" };
-        menuCollapseSel = new MenuItem() { Header = "Collapse Selection" };
+        menuEditAsset = new MenuItem() { Header = "编辑资源" };
+        menuVisitAsset = new MenuItem() { Header = "定位到资源" };
+        menuExpandSel = new MenuItem() { Header = "展开所选项" };
+        menuCollapseSel = new MenuItem() { Header = "折叠所选项" };
 
         DoubleTapped += AssetDataTreeView_DoubleTapped;
         menuEditAsset.Click += MenuEditAsset_Click;
@@ -151,13 +151,13 @@ public class AssetDataTreeView : TreeView
         AssetTypeValueField? baseField = _workspace.GetBaseField(asset);
         if (baseField == null)
         {
-            TreeViewItem errorItem0 = CreateTreeItem("Asset failed to deserialize. A few possibilities:");
-            TreeViewItem errorItem1 = CreateTreeItem("The game's version is too new for this version of UABEA");
-            TreeViewItem errorItem1I = CreateTreeItem("Try updating UABEA to see if it fixes the problem.");
-            TreeViewItem errorItem2 = CreateTreeItem("The asset was a MonoBehaviour that didn't read correctly");
-            TreeViewItem errorItem2I = CreateTreeItem("Try disabling Cpp2IL and dumping dlls manually into a (new) folder called Managed.");
-            TreeViewItem errorItem3 = CreateTreeItem("The game uses a custom engine");
-            TreeViewItem errorItem3I = CreateTreeItem("I can't help with custom/encrypted engines. You're on your own.");
+            TreeViewItem errorItem0 = CreateTreeItem("资源反序列化失败，可能的原因如下。");
+            TreeViewItem errorItem1 = CreateTreeItem("游戏引擎版本超出当前工具的支持范围");
+            TreeViewItem errorItem1I = CreateTreeItem("可尝试更新 UABEA。");
+            TreeViewItem errorItem2 = CreateTreeItem("脚本组件读取失败");
+            TreeViewItem errorItem2I = CreateTreeItem("可尝试禁用 Cpp2IL，将 DLL 手动放入 Managed 文件夹。");
+            TreeViewItem errorItem3 = CreateTreeItem("游戏使用了自定义引擎");
+            TreeViewItem errorItem3I = CreateTreeItem("当前版本不支持此类自定义或加密引擎。");
             errorItem0.ItemsSource = new List<TreeViewItem>() { errorItem1, errorItem2, errorItem3 };
             errorItem1.ItemsSource = new List<TreeViewItem>() { errorItem1I };
             errorItem2.ItemsSource = new List<TreeViewItem>() { errorItem2I };
@@ -182,7 +182,7 @@ public class AssetDataTreeView : TreeView
 
         TreeViewItem baseItem = CreateTreeItem(baseItemString);
 
-        TreeViewItem arrayIndexTreeItem = CreateTreeItem("Loading...");
+        TreeViewItem arrayIndexTreeItem = CreateTreeItem("正在加载…");
         baseItem.ItemsSource = new AvaloniaList<TreeViewItem>() { arrayIndexTreeItem };
         ListItems.Add(baseItem);
 
@@ -204,7 +204,7 @@ public class AssetDataTreeView : TreeView
 
         treeItem.IsExpanded = true;
 
-        if (text != "[view asset]")
+        if (text != "[查看资源]")
         {
             var treeItems = treeItem.Items.Cast<TreeViewItem?>();
             foreach (TreeViewItem? treeItemChild in treeItems)
@@ -229,7 +229,7 @@ public class AssetDataTreeView : TreeView
             text = rtb.Text;
         }
 
-        if (text != "[view asset]")
+        if (text != "[查看资源]")
         {
             var treeItems = treeItem.Items.Cast<TreeViewItem?>();
             foreach (TreeViewItem? treeItemChild in treeItems)
@@ -350,19 +350,19 @@ public class AssetDataTreeView : TreeView
 
                 if (asset == null)
                 {
-                    item.ItemsSource = new AvaloniaList<TreeViewItem>() { CreateTreeItem("[null asset]") };
+                    item.ItemsSource = new AvaloniaList<TreeViewItem>() { CreateTreeItem("[空资源]") };
                     return;
                 }
 
                 AssetTypeValueField? baseField = _workspace!.GetBaseField(asset);
                 if (baseField == null)
                 {
-                    item.ItemsSource = new AvaloniaList<TreeViewItem>() { CreateTreeItem("[failed to load]") };
+                    item.ItemsSource = new AvaloniaList<TreeViewItem>() { CreateTreeItem("[加载失败]") };
                     return;
                 }
 
                 TreeViewItem baseItem = CreateTreeItem($"{baseField.TypeName} {baseField.FieldName}");
-                TreeViewItem arrayIndexTreeItem = CreateTreeItem("Loading...");
+                TreeViewItem arrayIndexTreeItem = CreateTreeItem("正在加载…");
                 baseItem.ItemsSource = new AvaloniaList<TreeViewItem>() { arrayIndexTreeItem };
                 item.ItemsSource = new AvaloniaList<TreeViewItem>() { baseItem };
                 SetTreeItemEvents(baseItem, asset.FileInstance, fromPathId, baseField);
@@ -508,7 +508,7 @@ public class AssetDataTreeView : TreeView
 
                 if (hasChildren)
                 {
-                    TreeViewItem dummyItem = CreateTreeItem("Loading...");
+                    TreeViewItem dummyItem = CreateTreeItem("正在加载…");
                     childTreeItem.ItemsSource = new AvaloniaList<TreeViewItem>() { dummyItem };
                     SetTreeItemEvents(childTreeItem, fromFile, fromPathId, childField);
                 }
@@ -527,7 +527,7 @@ public class AssetDataTreeView : TreeView
 
                 if (hasChildren)
                 {
-                    TreeViewItem dummyItem = CreateTreeItem("Loading...");
+                    TreeViewItem dummyItem = CreateTreeItem("正在加载…");
                     childTreeItem.ItemsSource = new AvaloniaList<TreeViewItem> { dummyItem };
                     SetTreeItemEvents(childTreeItem, fromFile, fromPathId, childField);
                 }
@@ -548,10 +548,10 @@ public class AssetDataTreeView : TreeView
 
                 AssetInst? cont = _workspace!.GetAssetInst(fromFile, fileId, pathId);
 
-                TreeViewItem childTreeItem = CreateTreeItem("[view asset]");
+                TreeViewItem childTreeItem = CreateTreeItem("[查看资源]");
                 items.Add(childTreeItem);
 
-                TreeViewItem dummyItem = CreateTreeItem("Loading...");
+                TreeViewItem dummyItem = CreateTreeItem("正在加载…");
                 childTreeItem.ItemsSource = new AvaloniaList<TreeViewItem>() { dummyItem };
                 SetPPtrEvents(childTreeItem, fromFile, pathId, cont);
             }
@@ -588,7 +588,7 @@ public class AssetDataTreeView : TreeView
 
                 TreeViewItem refObjectItem = CreateColorTreeItem("ReferencedObjectData", "data");
 
-                TreeViewItem dummyItem = CreateTreeItem("Loading...");
+                TreeViewItem dummyItem = CreateTreeItem("正在加载…");
                 refObjectItem.ItemsSource = new AvaloniaList<TreeViewItem> { dummyItem };
                 SetTreeItemEvents(refObjectItem, fromFile, fromPathId, refObj.data);
 

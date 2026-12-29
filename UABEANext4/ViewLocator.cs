@@ -28,7 +28,7 @@ public class ViewLocator : IDataTemplate
             }
             else
             {
-                return new TextBlock { Text = "Create Instance Failed: " + type.FullName };
+                return new TextBlock { Text = "创建实例失败：" + type.FullName };
             }
         }
         else

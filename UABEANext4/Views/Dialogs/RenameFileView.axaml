@@ -13,7 +13,7 @@
         <TextBox Grid.Row="0"
                  Text="{Binding NewName}"
                  Name="defaultBox"
-                 PlaceholderText="Enter new name..."
+                 PlaceholderText="输入新名称…"
                  VerticalContentAlignment="Center"
                  Height="32" />
 
@@ -25,13 +25,13 @@
                     Margin="0,16,0,0">
 
             <Button Command="{Binding BtnOk_Click}"
-                    Content="OK"
+                    Content="确定"
                     Width="80"
                     Height="28"
                     IsDefault="True" />
 
             <Button Command="{Binding BtnCancel_Click}"
-                    Content="Cancel"
+                    Content="取消"
                     Width="80"
                     Height="28"
                     IsCancel="True" />

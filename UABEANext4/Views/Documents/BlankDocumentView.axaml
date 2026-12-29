@@ -20,7 +20,7 @@
             MaxWidth="400"
             Foreground="{DynamicResource DockThemeForegroundBrush}"
             Opacity="0.5">
-            Open an assets file or bundle file and select it in the Workspace Explorer to load it here.
+            打开资源文件或资源包，然后在左侧工作区选择文件以查看内容。
         </TextBlock>
     </Grid>
 </UserControl>

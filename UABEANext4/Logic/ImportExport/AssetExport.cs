@@ -251,7 +251,7 @@ public class AssetExport
                         AssetValueType.String => field.AsString,
                         AssetValueType.Float => field.AsFloat,
                         AssetValueType.Double => field.AsDouble,
-                        _ => "invalid value"
+                        _ => "值无效"
                     };
 
                     return (JValue)JToken.FromObject(value);

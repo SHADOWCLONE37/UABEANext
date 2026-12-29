@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Texture;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -46,7 +46,6 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MipBiasWatermark))]
-    [CustomValidation(typeof(EditTextureViewModel), nameof(ValidateInt))]
     public string? _mipBiasString = "0";
 
     [ObservableProperty]
@@ -83,10 +82,10 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
     private ColorSpaceEnm? _defaultColorSpace;
 
     // textbox watermarks
-    public string NameWatermark => Name is null ? "(Multiple values)" : "";
-    public string FilteringWatermark => FilteringString is null ? "(Multiple values)" : "";
-    public string MipBiasWatermark => MipBiasString is null ? "(Multiple values)" : "";
-    public string LightMapFormatWatermark => LightMapFormatString is null ? "(Multiple values)" : "";
+    public string NameWatermark => Name is null ? "（多个值）" : "";
+    public string FilteringWatermark => FilteringString is null ? "（多个值）" : "";
+    public string MipBiasWatermark => MipBiasString is null ? "（多个值）" : "";
+    public string LightMapFormatWatermark => LightMapFormatString is null ? "（多个值）" : "";
 
     // checkbox three-states
     public bool UsingMipsThreeOn => UsingMips is null;
@@ -101,7 +100,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
     // load texture button caption
     public string LoadTextureCaption => LoadTexturePath is null ? "" : $" ({Path.GetFileName(LoadTexturePath)})";
 
-    public string Title => "Texture Edit";
+    public string Title => "编辑贴图";
     public int Width => 450;
     public int Height => 500;
 
@@ -109,7 +108,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
 
     public event Action<EditTextureResult?>? RequestClose;
 
-    private readonly List<(AssetInst, AssetTypeValueField, TextureFile)> _textures = [];
+    private readonly List<TextureFile> _textures = [];
 
     public EditTextureViewModel(Workspace workspace, IUavPluginFunctions funcs, IList<AssetInst> assets)
     {
@@ -119,12 +118,13 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
 
         foreach (var asset in assets)
         {
-            var baseField = workspace.GetBaseField(asset);
+            var baseField = Helpers.TextureHelper.GetByteArrayTexture(workspace, asset);
             if (baseField is null)
                 continue;
 
             var textureFile = TextureFile.ReadTextureFile(baseField);
-            _textures.Add((asset, baseField, textureFile));
+            textureFile.pictureData = [];
+            _textures.Add(textureFile);
         }
 
         SetDefaultValues();
@@ -148,8 +148,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
         if (_textures.Count == 0)
             return;
 
-        var firstTexture = _textures[0];
-        var firstTextureFile = firstTexture.Item3;
+        var firstTextureFile = _textures[0];
         var firstTextureSettings = firstTextureFile.m_TextureSettings;
         name = firstTextureFile.m_Name;
         textureFormat = (TextureFormatEnm)firstTextureFile.m_TextureFormat;
@@ -167,8 +166,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
         {
             for (var i = 1; i < _textures.Count; i++)
             {
-                var texture = _textures[i];
-                var textureFile = texture.Item3;
+                var textureFile = _textures[i];
                 var textureSettings = textureFile.m_TextureSettings;
 
                 if (name != textureFile.m_Name)
@@ -266,10 +264,10 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
             filtering = null;
         }
 
-        int? mipBias;
+        float? mipBias;
         if (MipBiasString is not null)
         {
-            if (!int.TryParse(MipBiasString, out var mipBiasTmp))
+            if (!float.TryParse(MipBiasString, out var mipBiasTmp) || !float.IsFinite(mipBiasTmp))
             {
                 await ShowInvalidOptionsBox();
                 return;
@@ -323,7 +321,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
     {
         if (!string.IsNullOrEmpty(intStr) && !uint.TryParse(intStr, out var _))
         {
-            return new("Value must be an int");
+            return new("请输入整数");
         }
 
         return ValidationResult.Success;
@@ -331,7 +329,7 @@ public partial class EditTextureViewModel : ViewModelBaseValidator, IDialogAware
 
     private async Task ShowInvalidOptionsBox()
     {
-        await _pluginFuncs.ShowMessageDialog("Error", "Invalid options provided.");
+        await _pluginFuncs.ShowMessageDialog("错误", "选项无效。");
     }
 }
 
@@ -342,7 +340,7 @@ public readonly struct EditTextureResult(
     bool? isReadable,
     FilterModeEnm? filterMode,
     int? filtering,
-    int? mipBias,
+    float? mipBias,
     WrapModeEnm? wrapModeU,
     WrapModeEnm? wrapModeV,
     int? lightMapFormat,
@@ -355,7 +353,7 @@ public readonly struct EditTextureResult(
     public readonly bool? IsReadable = isReadable;
     public readonly FilterModeEnm? FilterMode = filterMode;
     public readonly int? Filtering = filtering;
-    public readonly int? MipBias = mipBias;
+    public readonly float? MipBias = mipBias;
     public readonly WrapModeEnm? WrapModeU = wrapModeU;
     public readonly WrapModeEnm? WrapModeV = wrapModeV;
     public readonly int? LightMapFormat = lightMapFormat;

@@ -10,8 +10,8 @@ namespace TexturePlugin;
 
 public class EditTextureOption : IUavPluginOption
 {
-    public string Name => "Edit Texture2D";
-    public string Description => "Edits Texture2D settings";
+    public string Name => "编辑贴图";
+    public string Description => "编辑二维贴图设置";
     public UavPluginMode Options => UavPluginMode.Export;
 
     public bool SupportsSelection(Workspace workspace, UavPluginMode mode, IList<AssetInst> selection)
@@ -46,7 +46,7 @@ public class EditTextureOption : IUavPluginOption
             var baseField = TextureHelper.GetByteArrayTexture(workspace, asset);
             if (baseField == null)
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to read");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 读取失败");
                 continue;
             }
 
@@ -70,11 +70,7 @@ public class EditTextureOption : IUavPluginOption
                 {
                     // if we've toggled mips on, only make a change if the current
                     // mipcount is different from what we would change it to.
-                    var usingMips = editTexSettings.UsingMips.Value;
-                    if (usingMips)
-                        needToReencode |= tex.m_MipCount != 1;
-                    else
-                        needToReencode |= tex.m_MipCount == 1;
+                    needToReencode |= editTexSettings.UsingMips.Value != tex.m_MipMap;
                 }
 
                 if (needToReencode)
@@ -83,12 +79,17 @@ public class EditTextureOption : IUavPluginOption
                     var texOrigEncBytes = tex.FillPictureData(asset.FileInstance);
                     if (texOrigEncBytes is null)
                     {
-                        errorBuilder.AppendLine($"[{errorAssetName}]: failed to decode for reencoding");
+                        errorBuilder.AppendLine($"[{errorAssetName}]: 重新编码前解码失败");
                         continue;
                     }
                     else
                     {
-                        texOrigDecBytes = tex.DecodeTextureRaw(texOrigEncBytes, true);
+                        texOrigDecBytes = tex.DecodeTextureRaw(texOrigEncBytes, false);
+                        if (texOrigDecBytes == null)
+                        {
+                            errorBuilder.AppendLine($"[{errorAssetName}] 解码失败。");
+                            continue;
+                        }
                         // flip now because encoder will flip but raw doesn't flip
                         TextureOperations.FlipBGRA32VerticallyInplace(texOrigDecBytes, tex.m_Width, tex.m_Height);
                     }
@@ -99,11 +100,8 @@ public class EditTextureOption : IUavPluginOption
                 tex.m_Name = editTexSettings.Name;
             if (editTexSettings.TextureFormat is not null)
                 tex.m_TextureFormat = (int)editTexSettings.TextureFormat.Value;
-            if (editTexSettings.UsingMips is not null)
-            {
-                tex.m_MipMap = editTexSettings.UsingMips.Value;
-                tex.m_MipCount = int.MaxValue; // will get lowered to correct mip count later
-            }
+            int mipCount = (editTexSettings.UsingMips ?? tex.m_MipMap)
+                ? (tex.m_MipCount > 1 ? tex.m_MipCount : 32) : 1;
             if (editTexSettings.IsReadable is not null)
                 tex.m_IsReadable = editTexSettings.IsReadable.Value;
             if (editTexSettings.FilterMode is not null)
@@ -121,42 +119,26 @@ public class EditTextureOption : IUavPluginOption
             if (editTexSettings.ColorSpace is not null)
                 tex.m_ColorSpace = (int)editTexSettings.ColorSpace.Value;
 
-            const int EncodingQualityLevel = 3; // should be configurable at some point
-            if (texOrigDecBytes is not null)
+            try
             {
-                try
-                {
-                    tex.EncodeTextureRaw(
-                        texOrigDecBytes, tex.m_Width, tex.m_Height,
-                        mipCount: tex.m_MipCount, quality: EncodingQualityLevel, useBgra: true);
-                }
-                catch (Exception e)
-                {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to import: {e}");
-                }
+                if (texOrigDecBytes != null)
+                    TextureImport.Encode(tex, texOrigDecBytes, tex.m_Width, tex.m_Height, mipCount);
+                else if (singleTextureEdit)
+                    TextureImport.Load(tex, editTexSettings.LoadTexturePath!, mipCount);
+                tex.WriteTo(baseField);
+                asset.UpdateAssetDataAndRow(workspace, baseField);
             }
-            else if (singleTextureEdit)
+            catch (Exception e)
             {
-                try
-                {
-                    tex.EncodeTextureImage(
-                        editTexSettings.LoadTexturePath, mipCount: tex.m_MipCount, quality: EncodingQualityLevel);
-                }
-                catch (Exception e)
-                {
-                    errorBuilder.AppendLine($"[{errorAssetName}]: failed to import: {e}");
-                }
+                errorBuilder.AppendLine($"[{errorAssetName}] 导入失败，保留原数据。{e.Message}");
             }
-
-            tex.WriteTo(baseField);
-            asset.UpdateAssetDataAndRow(workspace, baseField);
         }
 
         if (errorBuilder.Length > 0)
         {
             string[] firstLines = errorBuilder.ToString().Split('\n').Take(20).ToArray();
             string firstLinesStr = string.Join('\n', firstLines);
-            await funcs.ShowMessageDialog("Error", firstLinesStr);
+            await funcs.ShowMessageDialog("错误", firstLinesStr);
         }
 
         return true;

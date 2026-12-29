@@ -31,23 +31,23 @@
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
                 <Button Command="{Binding SelectAll}"
-                        Content="Select all"
+                        Content="全选"
                         Padding="8,4"
                         FontSize="12"/>
                 <Button Command="{Binding DeselectAll}"
-                        Content="Deselect all"
+                        Content="取消全选"
                         Padding="8,4"
                         FontSize="12"/>
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                 <Button Command="{Binding Accept}"
-                        Content="OK"
+                        Content="确定"
                         Width="85"
                         Height="28"
                         IsDefault="True" />
                 <Button Command="{Binding Cancel}"
-                        Content="Cancel"
+                        Content="取消"
                         Width="85"
                         Height="28"
                         IsCancel="True" />

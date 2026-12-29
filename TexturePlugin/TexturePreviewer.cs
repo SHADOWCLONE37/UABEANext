@@ -10,8 +10,8 @@ using UABEANext4.Plugins;
 namespace TexturePlugin;
 public class TexturePreviewer : IUavPluginPreviewer
 {
-    public string Name => "Preview Texture2D";
-    public string Description => "Preview Texture2Ds";
+    public string Name => "预览贴图";
+    public string Description => "预览二维贴图";
 
     public UavPluginPreviewerType SupportsPreview(Workspace workspace, AssetInst selection)
     {
@@ -34,13 +34,13 @@ public class TexturePreviewer : IUavPluginPreviewer
             }
             else
             {
-                error = $"Texture failed to decode. The image format may not be supported or the texture is not valid. ({format})";
+                error = $"贴图解码失败，格式不受支持或数据无效。({format})";
                 return (null, (int)format);
             }
         }
         catch (Exception ex)
         {
-            error = $"Texture failed to decode due to an error. Exception:\n{ex}";
+            error = $"贴图解码失败。\n{ex}";
             return (null, -1);
         }
     }

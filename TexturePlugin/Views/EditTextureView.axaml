@@ -2,12 +2,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:tex="using:TexturePlugin.ViewModels"
+             xmlns:loc="using:TexturePlugin.Helpers" xmlns:tex="using:TexturePlugin.ViewModels"
              mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="500"
              x:Class="TexturePlugin.Views.EditTextureView"
              x:DataType="tex:EditTextureViewModel"
              Background="{DynamicResource DockThemeBackgroundBrush}">
 
+    <UserControl.Resources>
+        <loc:OptionLabel x:Key="OptionLabel"/>
+        <DataTemplate x:Key="OptionTemplate" x:CompileBindings="False">
+            <TextBlock Text="{Binding Converter={StaticResource OptionLabel}}"/>
+        </DataTemplate>
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Button.reset">
             <Setter Property="Background" Value="Transparent" />
@@ -53,75 +59,75 @@
             <Grid ColumnDefinitions="150, *, 30"
                   RowDefinitions="32,32,32,32,32,32,32,32,32,32,32,32">
 
-                <Label Grid.Row="0" Grid.Column="0">Name</Label>
+                <Label Grid.Row="0" Grid.Column="0">名称</Label>
                 <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Name}" PlaceholderText="{Binding NameWatermark}" />
                 <Button Grid.Row="0" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="0">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="1" Grid.Column="0">Texture format</Label>
-                <ComboBox Grid.Row="1" Grid.Column="1" SelectedItem="{Binding TextureFormat}" ItemsSource="{Binding TextureFormats}" PlaceholderText="(Multiple values)" />
+                <Label Grid.Row="1" Grid.Column="0">贴图格式</Label>
+                <ComboBox Grid.Row="1" Grid.Column="1" SelectedItem="{Binding TextureFormat}" ItemsSource="{Binding TextureFormats}" PlaceholderText="（多个值）" />
                 <Button Grid.Row="1" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="1">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="2" Grid.Column="0">Using mipmaps</Label>
+                <Label Grid.Row="2" Grid.Column="0">启用多级纹理</Label>
                 <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding UsingMips}" IsThreeState="{Binding UsingMipsThreeOn}" />
                 <Button Grid.Row="2" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="2">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="3" Grid.Column="0">Is readable</Label>
+                <Label Grid.Row="3" Grid.Column="0">允许读取</Label>
                 <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding IsReadable}" IsThreeState="{Binding IsReadableThreeOn}" />
                 <Button Grid.Row="3" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="3">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="4" Grid.Column="0">Filter mode</Label>
-                <ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding FilterMode}" ItemsSource="{Binding FilterModes}" PlaceholderText="(Multiple values)" />
+                <Label Grid.Row="4" Grid.Column="0">过滤模式</Label>
+                <ComboBox Grid.Row="4" Grid.Column="1" SelectedItem="{Binding FilterMode}" ItemTemplate="{StaticResource OptionTemplate}" ItemsSource="{Binding FilterModes}" PlaceholderText="（多个值）" />
                 <Button Grid.Row="4" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="4">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="5" Grid.Column="0">Anisotropic filtering</Label>
+                <Label Grid.Row="5" Grid.Column="0">各向异性过滤</Label>
                 <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding FilteringString}" PlaceholderText="{Binding FilteringWatermark}" />
                 <Button Grid.Row="5" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="5">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="6" Grid.Column="0">Mipmap bias</Label>
+                <Label Grid.Row="6" Grid.Column="0">多级纹理偏移</Label>
                 <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding MipBiasString}" PlaceholderText="{Binding MipBiasWatermark}" />
                 <Button Grid.Row="6" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="6">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="7" Grid.Column="0">Wrap mode (U)</Label>
-                <ComboBox Grid.Row="7" Grid.Column="1" SelectedItem="{Binding WrapModeU}" ItemsSource="{Binding WrapModes}" PlaceholderText="(Multiple values)" />
+                <Label Grid.Row="7" Grid.Column="0">环绕模式（U）</Label>
+                <ComboBox Grid.Row="7" Grid.Column="1" SelectedItem="{Binding WrapModeU}" ItemTemplate="{StaticResource OptionTemplate}" ItemsSource="{Binding WrapModes}" PlaceholderText="（多个值）" />
                 <Button Grid.Row="7" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="7">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="8" Grid.Column="0">Wrap mode (V)</Label>
-                <ComboBox Grid.Row="8" Grid.Column="1" SelectedItem="{Binding WrapModeV}" ItemsSource="{Binding WrapModes}" PlaceholderText="(Multiple values)" />
+                <Label Grid.Row="8" Grid.Column="0">环绕模式（V）</Label>
+                <ComboBox Grid.Row="8" Grid.Column="1" SelectedItem="{Binding WrapModeV}" ItemTemplate="{StaticResource OptionTemplate}" ItemsSource="{Binding WrapModes}" PlaceholderText="（多个值）" />
                 <Button Grid.Row="8" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="8">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="9" Grid.Column="0">Lightmap format</Label>
+                <Label Grid.Row="9" Grid.Column="0">光照贴图格式</Label>
                 <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding LightMapFormatString}" PlaceholderText="{Binding LightMapFormatWatermark}" />
                 <Button Grid.Row="9" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="9">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="10" Grid.Column="0">Color space</Label>
-                <ComboBox Grid.Row="10" Grid.Column="1" SelectedItem="{Binding ColorSpace}" ItemsSource="{Binding ColorSpaces}" PlaceholderText="(Multiple values)" />
+                <Label Grid.Row="10" Grid.Column="0">色彩空间</Label>
+                <ComboBox Grid.Row="10" Grid.Column="1" SelectedItem="{Binding ColorSpace}" ItemTemplate="{StaticResource OptionTemplate}" ItemsSource="{Binding ColorSpaces}" PlaceholderText="（多个值）" />
                 <Button Grid.Row="10" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="10">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
                 </Button>
 
-                <Label Grid.Row="11" Grid.Column="0">Texture</Label>
+                <Label Grid.Row="11" Grid.Column="0">贴图</Label>
                 <Button Grid.Row="11" Grid.Column="1" IsEnabled="{Binding IsSingleTexture}"
-                        Content="{Binding LoadTextureCaption, StringFormat='Load texture...{0}'}"
+                        Content="{Binding LoadTextureCaption, StringFormat='载入贴图…{0}'}"
                         Command="{Binding LoadSingleTexture}" HorizontalAlignment="Stretch" Padding="5,0" Height="26" />
                 <Button Grid.Row="11" Grid.Column="2" Classes="reset" Command="{Binding ResetToDefault}" CommandParameter="11" IsEnabled="{Binding IsSingleTexture}">
                     <PathIcon Data="{DynamicResource DockToolIconCloseGeometry}" />
@@ -135,8 +141,8 @@
                     HorizontalAlignment="Right"
                     Spacing="8"
                     Margin="0,5,0,0">
-            <Button Content="Save" Command="{Binding SaveChanges}" Width="85" Height="30" IsDefault="True" />
-            <Button Content="Close" Command="{Binding Cancel}" Width="85" Height="30" IsCancel="True" />
+            <Button Content="保存" Command="{Binding SaveChanges}" Width="85" Height="30" IsDefault="True" />
+            <Button Content="关闭" Command="{Binding Cancel}" Width="85" Height="30" IsCancel="True" />
         </StackPanel>
 
     </Grid>

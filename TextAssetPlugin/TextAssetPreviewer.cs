@@ -8,8 +8,8 @@ using UABEANext4.Plugins;
 namespace TextAssetPlugin;
 public class TextAssetPreviewer : IUavPluginPreviewer
 {
-    public string Name => "Preview TextAsset";
-    public string Description => "Preview TextAssets";
+    public string Name => "预览文本";
+    public string Description => "预览文本资源";
 
     const int TEXT_ASSET_MAX_LENGTH = 100000;
 
@@ -29,7 +29,7 @@ public class TextAssetPreviewer : IUavPluginPreviewer
             var textAssetBf = workspace.GetBaseField(selection);
             if (textAssetBf == null)
             {
-                error = "No preview available.";
+                error = "无法预览。";
                 return null;
             }
 
@@ -49,7 +49,7 @@ public class TextAssetPreviewer : IUavPluginPreviewer
         }
         catch (Exception ex)
         {
-            error = $"TextAsset failed to decode due to an error. Exception:\n{ex}";
+            error = $"文本资源解码失败。\n{ex}";
             return null;
         }
     }

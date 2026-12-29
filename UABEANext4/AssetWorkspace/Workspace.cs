@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Cpp2IL;
 using AssetsTools.NET.Extra;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,10 +23,10 @@ namespace UABEANext4.AssetWorkspace;
 
 public partial class Workspace : ObservableObject, IDisposable
 {
-    private const string StrippedVersion = "0.0.0";
     private const string DefaultClassdataName = "classdata.tpk";
 
     public AssetsManager Manager { get; } = new AssetsManager();
+    public PhysicsTree? CopiedPhysics { get; set; }
     public PluginLoader Plugins { get; } = new PluginLoader();
     public AssetNamer Namer { get; }
     public ConfigurationValues ConfigSettings { get; }
@@ -83,7 +83,7 @@ public partial class Workspace : ObservableObject, IDisposable
         Plugins.LoadPluginsInDirectory(pluginsPath);
 
         Manager.UseRefTypeManagerCache = true;
-        Manager.UseTemplateFieldCache = true;
+        Manager.UseTemplateFieldCache = false;
         Manager.UseQuickLookup = true;
 
         Namer = new AssetNamer(this);
@@ -237,8 +237,6 @@ public partial class Workspace : ObservableObject, IDisposable
         WorkspaceItem item;
         try
         {
-            TryLoadClassDatabase(bunInst.file);
-
             item = new WorkspaceItem(this, bunInst, loadOrder);
             AddRootItem(item);
         }
@@ -290,7 +288,7 @@ public partial class Workspace : ObservableObject, IDisposable
                 fileInst = Manager.LoadAssetsFile(stream, name);
             }
 
-            TryLoadClassDatabase(fileInst.file);
+            ReaderFor(fileInst);
 
             FixupAssetsFile(fileInst);
 
@@ -313,7 +311,7 @@ public partial class Workspace : ObservableObject, IDisposable
         var dirInf = BundleHelper.GetDirInfo(bunInst.file, index);
         var fileInst = Manager.LoadAssetsFileFromBundle(bunInst, index);
 
-        TryLoadClassDatabase(fileInst.file);
+        ReaderFor(fileInst);
 
         FixupAssetsFile(fileInst);
 
@@ -338,31 +336,6 @@ public partial class Workspace : ObservableObject, IDisposable
             assetInsts.AddRange(tmp);
             fileInst.file.Metadata.AssetInfos = assetInsts;
             fileInst.file.GenerateQuickLookup();
-        }
-    }
-
-    public void TryLoadClassDatabase(AssetBundleFile file)
-    {
-        if (Manager.ClassDatabase == null)
-        {
-            var fileVersion = file.Header.EngineVersion;
-            if (fileVersion != StrippedVersion)
-            {
-                Manager.LoadClassDatabaseFromPackage(fileVersion);
-            }
-        }
-    }
-
-    public void TryLoadClassDatabase(AssetsFile file)
-    {
-        if (Manager.ClassDatabase == null)
-        {
-            var metadata = file.Metadata;
-            var fileVersion = metadata.UnityVersion;
-            if (fileVersion != StrippedVersion)
-            {
-                Manager.LoadClassDatabaseFromPackage(fileVersion);
-            }
         }
     }
 
@@ -401,7 +374,7 @@ public partial class Workspace : ObservableObject, IDisposable
             readFlags |= AssetReadFlags.SkipMonoBehaviourFields | AssetReadFlags.ForceFromCldb;
         }
 
-        return Manager.GetTemplateBaseField(asset.FileInstance, asset, readFlags);
+        return ReaderFor(asset.FileInstance).GetTemplateBaseField(asset.FileInstance, asset, readFlags);
     }
 
     public AssetTypeTemplateField GetTemplateField(AssetsFileInstance fileInst, AssetFileInfo info, bool skipMonoBehaviourFields = false)
@@ -412,7 +385,7 @@ public partial class Workspace : ObservableObject, IDisposable
             readFlags |= AssetReadFlags.SkipMonoBehaviourFields | AssetReadFlags.ForceFromCldb;
         }
 
-        return Manager.GetTemplateBaseField(fileInst, info, readFlags);
+        return ReaderFor(fileInst).GetTemplateBaseField(fileInst, info, readFlags);
     }
 
     public void CheckAndSetMonoTempGenerators(AssetsFileInstance fileInst, AssetFileInfo? info)
@@ -550,12 +523,12 @@ public partial class Workspace : ObservableObject, IDisposable
 
         try
         {
-            return Manager.GetBaseField(fileInst, info, readFlags);
+            return ReaderFor(fileInst).GetBaseField(fileInst, info, readFlags);
         }
         catch (ObjectDisposedException)
         {
             // rethrow exceptions caused by file being closed. we want to know about
-            // these since they are different than just "asset failed to read".
+            // these since they are different than just "asset 读取失败".
             throw;
         }
         catch
@@ -626,6 +599,7 @@ public partial class Workspace : ObservableObject, IDisposable
         Manager.UnloadClassDatabase();
         Manager.MonoTempGenerator = null;
         _setMonoTempGeneratorsYet = false;
+        _versionReaders.Clear();
         _items.Clear();
         UnsavedItems.Clear();
         ModifiedItems.Clear();

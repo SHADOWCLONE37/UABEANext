@@ -186,7 +186,7 @@ public class CabMapFile
             for (int i = 0; i < allFiles.Length; i++)
             {
                 var filePath = allFiles[i];
-                progress?.Increment($"Scanning {Path.GetFileName(filePath)}...");
+                progress?.Increment($"正在扫描 {Path.GetFileName(filePath)}…");
 
                 try
                 {
@@ -204,7 +204,7 @@ public class CabMapFile
         {
             if (progress is not null)
             {
-                progress.Complete("Done.");
+                progress.Complete("完成。");
                 progress.Dispose();
             }
         }

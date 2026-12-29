@@ -18,37 +18,37 @@
     </Grid.Resources>
 
     <TabControl Grid.Row="0">
-      <TabItem Header="General Info">
+      <TabItem Header="基本信息">
         <ScrollViewer Margin="0,10,0,0">
           <StackPanel Spacing="15">
-            <HeaderedContentControl Header="Header Info">
+            <HeaderedContentControl Header="文件头">
               <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="150,*" RowSpacing="2">
-                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Metadata Size" />
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="元数据大小" />
                 <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding GeneralInfo.MetadataSize}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="File Size" />
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="文件大小" />
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding GeneralInfo.FileSize}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Format" />
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="格式" />
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding GeneralInfo.Format}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="First File Offset" />
+                <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="首个文件偏移" />
                 <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding GeneralInfo.FirstFileOffset}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Endianness" />
+                <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="字节序" />
                 <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding GeneralInfo.Endianness}" IsReadOnly="True" />
               </Grid>
             </HeaderedContentControl>
 
-            <HeaderedContentControl Header="Metadata Info">
+            <HeaderedContentControl Header="元数据信息">
               <Grid Margin="10" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="150,*" RowSpacing="2">
-                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Engine Version" />
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="引擎版本" />
                 <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding GeneralInfo.EngineVersion}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Platform" />
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="平台" />
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding GeneralInfo.Platform}" IsReadOnly="True" />
 
-                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Type Tree Enabled" />
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="类型树状态" />
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding GeneralInfo.TypeTreeEnabled}" IsReadOnly="True" />
               </Grid>
             </HeaderedContentControl>
@@ -56,7 +56,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Type Tree">
+      <TabItem Header="类型树">
         <Grid ColumnDefinitions="*,4,*,240" Margin="0,10,0,0">
           <Border Grid.Column="0" BorderBrush="{DynamicResource DockThemeBorderLowBrush}" BorderThickness="1">
             <TreeView ItemsSource="{Binding TypeTreeInfo.TypeTreeNodes}"
@@ -80,29 +80,29 @@
 
           <ScrollViewer Grid.Column="3" Margin="10,0,0,0">
             <StackPanel Spacing="8">
-              <TextBlock Text="Properties" FontWeight="Bold" Margin="0,0,0,5" />
-              <Label Content="Type Name" />
+              <TextBlock Text="属性" FontWeight="Bold" Margin="0,0,0,5" />
+              <Label Content="类型名称" />
 
               <TextBox Text="{Binding TypeTreeInfo.SelectedTypeName}" IsReadOnly="True" />
-              <Label Content="Type ID" />
+              <Label Content="类型 ID" />
 
               <TextBox Text="{Binding TypeTreeInfo.SelectedTypeId}" IsReadOnly="True" />
-              <Label Content="Script ID" />
+              <Label Content="脚本 ID" />
 
               <TextBox Text="{Binding TypeTreeInfo.SelectedScriptId}" IsReadOnly="True" />
-              <Label Content="Type Hash" />
+              <Label Content="类型哈希" />
 
               <TextBox Text="{Binding TypeTreeInfo.SelectedTypeHash}" IsReadOnly="True" />
-              <Label Content="Script Hash" />
+              <Label Content="脚本哈希" />
 
               <TextBox Text="{Binding TypeTreeInfo.SelectedMonoHash}" IsReadOnly="True" />
-              <CheckBox Content="Aligned" IsChecked="{Binding TypeTreeInfo.SelectedAligned}" IsEnabled="False" />
+              <CheckBox Content="对齐" IsChecked="{Binding TypeTreeInfo.SelectedAligned}" IsEnabled="False" />
             </StackPanel>
           </ScrollViewer>
         </Grid>
       </TabItem>
 
-      <TabItem Header="Externals">
+      <TabItem Header="外部引用">
         <Grid RowDefinitions="*,Auto" Margin="0,10,0,0">
           <Border Grid.Row="0" BorderBrush="{DynamicResource DockThemeBorderLowBrush}" BorderThickness="1">
             <ListBox ItemsSource="{Binding ExternalsInfo.ExternalsDisplay}"
@@ -110,17 +110,17 @@
                      Background="{DynamicResource DockThemeListBackgroundBrush}" />
           </Border>
           <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,8,0,0">
-            <Button Classes="toolbar" Content="Add" Command="{Binding ExternalsInfo.Add_Click}" />
-            <Button Classes="toolbar" Content="Edit" IsEnabled="{Binding ExternalsInfo.IsAssetSelected}" Command="{Binding ExternalsInfo.Edit_Click}" />
-            <Button Classes="toolbar" Content="Remove" IsEnabled="{Binding ExternalsInfo.IsAssetSelected}" Command="{Binding ExternalsInfo.Remove_Click}" />
+            <Button Classes="toolbar" Content="添加" Command="{Binding ExternalsInfo.Add_Click}" />
+            <Button Classes="toolbar" Content="编辑" IsEnabled="{Binding ExternalsInfo.IsAssetSelected}" Command="{Binding ExternalsInfo.Edit_Click}" />
+            <Button Classes="toolbar" Content="移除" IsEnabled="{Binding ExternalsInfo.IsAssetSelected}" Command="{Binding ExternalsInfo.Remove_Click}" />
             <Rectangle Width="1" Height="16" Fill="{DynamicResource DockThemeBorderLowBrush}" Margin="4,0" />
-            <Button Classes="toolbar" Content="Move Up" IsEnabled="{Binding ExternalsInfo.CanSelectedAssetMoveUp}" Command="{Binding ExternalsInfo.MoveUp_Click}" />
-            <Button Classes="toolbar" Content="Move Down" IsEnabled="{Binding ExternalsInfo.CanSelectedAssetMoveDown}" Command="{Binding ExternalsInfo.MoveDown_Click}" />
+            <Button Classes="toolbar" Content="上移" IsEnabled="{Binding ExternalsInfo.CanSelectedAssetMoveUp}" Command="{Binding ExternalsInfo.MoveUp_Click}" />
+            <Button Classes="toolbar" Content="下移" IsEnabled="{Binding ExternalsInfo.CanSelectedAssetMoveDown}" Command="{Binding ExternalsInfo.MoveDown_Click}" />
           </StackPanel>
         </Grid>
       </TabItem>
 
-      <TabItem Header="Script Infos">
+      <TabItem Header="脚本信息">
         <Border Margin="0,10,0,0" BorderBrush="{DynamicResource DockThemeBorderLowBrush}" BorderThickness="1">
           <ListBox ItemsSource="{Binding ScriptsInfo.ScriptsDisplay}" Background="{DynamicResource DockThemeListBackgroundBrush}" />
         </Border>
@@ -129,7 +129,7 @@
 
     <Border Grid.Row="1" Margin="0,15,0,0" Padding="0,10,0,0" BorderThickness="0,1,0,0">
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <TextBlock Text="Selected asset:" VerticalAlignment="Center" FontWeight="SemiBold" Opacity="0.7" />
+        <TextBlock Text="已选资源" VerticalAlignment="Center" FontWeight="SemiBold" Opacity="0.7" />
         <ComboBox x:Name="SelectedAssetComboBox"
                   MinWidth="250"
                   SelectedIndex="0"
@@ -140,6 +140,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
+        <Button Content="选择解析版本" Command="{Binding ChooseVersion}"/>
       </StackPanel>
     </Border>
   </Grid>

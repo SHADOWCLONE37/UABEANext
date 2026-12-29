@@ -10,8 +10,8 @@ namespace TexturePlugin;
 
 public class SpritePreviewer : IUavPluginPreviewer
 {
-    public string Name => "Preview Sprite";
-    public string Description => "Preview Sprites";
+    public string Name => "预览精灵";
+    public string Description => "预览精灵资源";
 
     private readonly TextureLoader _textureLoader = new();
 
@@ -36,7 +36,7 @@ public class SpritePreviewer : IUavPluginPreviewer
         }
         else
         {
-            error = $"Sprite texture failed to decode. The image format may not be supported or the texture is not valid. ({format})";
+            error = $"精灵贴图解码失败，格式不受支持或数据无效。({format})";
             return (null, -1);
         }
     }

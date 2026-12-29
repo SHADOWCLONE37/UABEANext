@@ -1,4 +1,4 @@
-﻿using AssetsTools.NET;
+using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using Avalonia;
 using Avalonia.Collections;
@@ -94,7 +94,7 @@ public partial class AssetDocumentViewModel : Document
             .ToDictionary(enm => enm, enm => enm.ToString());
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "资源列表";
 
         _setDataGridFilterDb = DebounceUtils.Debounce<string>((searchText) =>
         {
@@ -116,7 +116,7 @@ public partial class AssetDocumentViewModel : Document
             .ToDictionary(enm => enm, enm => enm.ToString());
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "资源列表";
 
         _setDataGridFilterDb = DebounceUtils.Debounce<string>((searchText) =>
         {
@@ -368,21 +368,21 @@ public partial class AssetDocumentViewModel : Document
                 var assetBf = Workspace.GetBaseField(asset);
                 if (assetBf is null)
                 {
-                    await _dialogSvc.ShowMessageBox("Read error", "Tried to check for component fields but couldn't deserialize the asset.");
+                    await _dialogSvc.ShowMessageBox("读取错误", "无法反序列化资源，组件字段检查失败。");
                     return;
                 }
 
                 var assetBfGoPtr = assetBf["m_GameObject"];
                 if (assetBfGoPtr.IsDummy)
                 {
-                    await _dialogSvc.ShowMessageBox("Not a GameObject or component", "The selected asset must be a GameObject or GameObject component.");
+                    await _dialogSvc.ShowMessageBox("请选择游戏对象或组件", "请选择游戏对象或其组件。");
                     return;
                 }
 
                 asset = Workspace.GetAssetInst(asset.FileInstance, assetBfGoPtr);
                 if (asset is null)
                 {
-                    await _dialogSvc.ShowMessageBox("Invalid GameObject reference", "Can't find component's GameObject. Do you need to load a dependency?");
+                    await _dialogSvc.ShowMessageBox("无效的游戏对象引用", "找不到组件所属的游戏对象，请检查依赖是否已加载。");
                     return;
                 }
             }
@@ -412,7 +412,7 @@ public partial class AssetDocumentViewModel : Document
 
         var result = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Choose folder to import",
+            Title = "选择导入文件夹",
             AllowMultiple = false
         });
 
@@ -469,8 +469,8 @@ public partial class AssetDocumentViewModel : Document
                     {
                         await Dispatcher.UIThread.InvokeAsync(async () =>
                         {
-                            await _dialogSvc.ShowMessageBox("Parse error",
-                                $"Error in file {Path.GetFileName(selectedFilePath)}:\n{exceptionMessage}");
+                            await _dialogSvc.ShowMessageBox("解析错误",
+                                $"文件 {Path.GetFileName(selectedFilePath)} 出错。\n{exceptionMessage}");
                         });
                         continue;
                     }
@@ -486,7 +486,7 @@ public partial class AssetDocumentViewModel : Document
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Import Error", "An error occurred: " + ex.Message);
+            await _dialogSvc.ShowMessageBox("导入失败", "发生错误：" + ex.Message);
         }
         finally
         {
@@ -509,14 +509,14 @@ public partial class AssetDocumentViewModel : Document
 
         var result = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose file to import",
+            Title = "选择导入文件",
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("UABEA json dump (*.json)") { Patterns = new[] { "*.json" } },
-                new FilePickerFileType("UABE txt dump (*.txt)") { Patterns = new[] { "*.txt" } },
-                new FilePickerFileType("Raw dump (*.dat)") { Patterns = new[] { "*.dat" } },
-                new FilePickerFileType("All files (*.*)") { Patterns = new[] { "*" } },
+                new FilePickerFileType("UABEA JSON 转储 (*.json)") { Patterns = new[] { "*.json" } },
+                new FilePickerFileType("UABE 文本转储 (*.txt)") { Patterns = new[] { "*.txt" } },
+                new FilePickerFileType("原始二进制 (*.dat)") { Patterns = new[] { "*.dat" } },
+                new FilePickerFileType("所有文件 (*.*)") { Patterns = new[] { "*" } },
             },
         });
 
@@ -568,14 +568,14 @@ public partial class AssetDocumentViewModel : Document
                 {
                     await Dispatcher.UIThread.InvokeAsync(async () =>
                     {
-                        await _dialogSvc.ShowMessageBox("Import Error", exception);
+                        await _dialogSvc.ShowMessageBox("导入失败", exception);
                     });
                 }
             });
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Import Error", ex.Message);
+            await _dialogSvc.ShowMessageBox("导入失败", ex.Message);
         }
         finally
         {
@@ -618,7 +618,7 @@ public partial class AssetDocumentViewModel : Document
 
             var result = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Choose folder to export to",
+                Title = "选择导出文件夹",
                 AllowMultiple = false
             });
 
@@ -643,12 +643,12 @@ public partial class AssetDocumentViewModel : Document
 
             var result = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Choose file to export",
+                Title = "选择导出文件",
                 FileTypeChoices = new[]
                 {
-                    new FilePickerFileType("UABEA json dump (*.json)") { Patterns = new[] { "*.json" } },
-                    new FilePickerFileType("UABE txt dump (*.txt)") { Patterns = new[] { "*.txt" } },
-                    new FilePickerFileType("Raw dump (*.dat)") { Patterns = new[] { "*.dat" } }
+                    new FilePickerFileType("UABEA JSON 转储 (*.json)") { Patterns = new[] { "*.json" } },
+                    new FilePickerFileType("UABE 文本转储 (*.txt)") { Patterns = new[] { "*.txt" } },
+                    new FilePickerFileType("原始二进制 (*.dat)") { Patterns = new[] { "*.dat" } }
                 },
                 DefaultExtension = "json",
                 SuggestedFileName = exportFileName
@@ -683,7 +683,7 @@ public partial class AssetDocumentViewModel : Document
                         var baseField = Workspace.GetBaseField(asset);
                         if (baseField == null)
                         {
-                            byte[] failMsg = Encoding.UTF8.GetBytes("Asset failed to deserialize.");
+                            byte[] failMsg = Encoding.UTF8.GetBytes("资源反序列化失败。");
                             fs.Write(failMsg, 0, failMsg.Length);
                         }
                         else
@@ -725,7 +725,7 @@ public partial class AssetDocumentViewModel : Document
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Export Error", ex.Message);
+            await _dialogSvc.ShowMessageBox("导出失败", ex.Message);
         }
         finally
         {
@@ -738,7 +738,7 @@ public partial class AssetDocumentViewModel : Document
         if (SelectedItems.Count == 0)
         {
             PluginsItems.Clear();
-            PluginsItems.Add(new PluginItemInfo("No assets selected", null, this, _pluginFuncs));
+            PluginsItems.Add(new PluginItemInfo("未选择资源", null, this, _pluginFuncs));
             return;
         }
 
@@ -752,7 +752,7 @@ public partial class AssetDocumentViewModel : Document
         if (pluginsList.Count == 0)
         {
             PluginsItems.Clear();
-            PluginsItems.Add(new PluginItemInfo("No plugins available", null, this, _pluginFuncs));
+            PluginsItems.Add(new PluginItemInfo("没有可用插件", null, this, _pluginFuncs));
         }
         else
         {
@@ -773,7 +773,7 @@ public partial class AssetDocumentViewModel : Document
             return;
         }
 
-        await _dialogSvc.ShowMessageBox("Not implemented", "Not implemented yet, come back later!");
+        await _dialogSvc.ShowMessageBox("暂未实现", "此功能暂未实现。");
         //_dialogSvc.Show(_vmFac.AssetReferences(Workspace, SelectedItems[0]));
     }
 
@@ -783,6 +783,35 @@ public partial class AssetDocumentViewModel : Document
         {
             WeakReferenceMessenger.Default.Send(new RequestEditAssetMessage(SelectedItems[^1]));
         }
+    }
+
+    public async void CopyPhysics()
+    {
+        try
+        {
+            Workspace.CopiedPhysics = null;
+            if (SelectedItems.Count != 1) throw new InvalidDataException("请选择一个游戏对象或其组件作为根节点。");
+            var tree = new PhysicsTree(Workspace, SelectedItems[0]);
+            Workspace.CopiedPhysics = tree;
+            await _dialogSvc.ShowMessageBox("已复制物理子树", tree.Summary + "\n请选择目标父物体，点击“挂接物理”。");
+        }
+        catch (Exception ex) { await _dialogSvc.ShowMessageBox("无法复制物理子树", ex.Message); }
+    }
+
+    public async void PastePhysics()
+    {
+        try
+        {
+            var tree = Workspace.CopiedPhysics ?? throw new InvalidDataException("请先复制物理子树。");
+            if (SelectedItems.Count != 1) throw new InvalidDataException("请选择一个目标父物体或它的组件。");
+            var target = SelectedItems[0];
+            var result = await _dialogSvc.ShowMessageBox("挂接到 " + target.DisplayName,
+                tree.Summary + "\n同名节点自动改名。关节缺少父刚体时会添加运动学刚体。不会修改蒙皮、脚本或 XML。是否继续？", MessageBoxType.YesNo);
+            if (result != MessageBoxResult.Yes) return;
+            int count = tree.Attach(Workspace, target);
+            await _dialogSvc.ShowMessageBox("挂接完成", $"新增 {count} 个对象。请另存并重新打开以检查层级。");
+        }
+        catch (Exception ex) { await _dialogSvc.ShowMessageBox("无法挂接物理子树", ex.Message); }
     }
 
     public async void AddAsset()
@@ -795,7 +824,7 @@ public partial class AssetDocumentViewModel : Document
 
         var baseInfo = AssetFileInfo.Create(
             result.File.file, result.PathId, result.TypeId, result.ScriptIndex,
-            Workspace.Manager.ClassDatabase, false
+            Workspace.ReaderFor(result.File).ClassDatabase, false
         );
         var info = new AssetInst(result.File, baseInfo);
         var baseField = ValueBuilder.DefaultValueFieldFromTemplate(result.TempField);
@@ -810,12 +839,12 @@ public partial class AssetDocumentViewModel : Document
             return;
 
         var singPlurStr = SelectedItems.Count > 1
-            ? "these assets"
-            : "this asset";
+            ? "这些资源"
+            : "该资源";
 
         var dialogRes = await _dialogSvc.ShowMessageBox(
-            "Remove asset",
-            $"Are you sure you want to remove {singPlurStr}? Remaining references to {singPlurStr} will not be fixed.",
+            "移除资源",
+            $"要移除{singPlurStr}吗？其他资源中指向它们的引用不会自动修复。",
             MessageBoxType.YesNo
         );
         if (dialogRes == MessageBoxResult.No)
@@ -912,15 +941,15 @@ public partial class AssetDocumentViewModel : Document
         var selected = SelectedItems;
         var first = selected[0];
 
-        ContextMenuItems.Add(new MenuOptionViewModel("Edit Data",
+        ContextMenuItems.Add(new MenuOptionViewModel("编辑数据",
             new RelayCommand(EditDump), null, ApplicationExtensions.GetIconPath("action-view-info.png")));
 
-        ContextMenuItems.Add(new MenuOptionViewModel("References to this asset",
+        ContextMenuItems.Add(new MenuOptionViewModel("对该资源的引用",
             new RelayCommand(ShowReferencesDialog, () => selected.Count == 1)));
 
         ContextMenuItems.Add(new MenuOptionViewModel("-"));
 
-        var pluginsMenu = new MenuOptionViewModel("Plugins", null, null, ApplicationExtensions.GetIconPath("action-plugins.png"))
+        var pluginsMenu = new MenuOptionViewModel("插件", null, null, ApplicationExtensions.GetIconPath("action-plugins.png"))
         {
             Items = new ObservableCollection<MenuOptionViewModel>()
         };
@@ -940,21 +969,21 @@ public partial class AssetDocumentViewModel : Document
         }
         else
         {
-            var disabledItem = new MenuOptionViewModel("No plugins available");
+            var disabledItem = new MenuOptionViewModel("没有可用插件");
             pluginsMenu.Items.Add(disabledItem);
         }
         ContextMenuItems.Add(pluginsMenu);
         ContextMenuItems.Add(new MenuOptionViewModel("-"));
 
-        var copyMenu = new MenuOptionViewModel("Copy");
+        var copyMenu = new MenuOptionViewModel("复制");
         copyMenu.Items = new ObservableCollection<MenuOptionViewModel>
         {
-            new MenuOptionViewModel("Name", new AsyncRelayCommand(() => ApplicationExtensions.CopyToClipboard(first.DisplayName))),
-            new MenuOptionViewModel("Path ID", new AsyncRelayCommand(() => ApplicationExtensions.CopyToClipboard(first.PathId.ToString())))
+            new MenuOptionViewModel("名称", new AsyncRelayCommand(() => ApplicationExtensions.CopyToClipboard(first.DisplayName))),
+            new MenuOptionViewModel("路径 ID", new AsyncRelayCommand(() => ApplicationExtensions.CopyToClipboard(first.PathId.ToString())))
         };
         ContextMenuItems.Add(copyMenu);
 
-        ContextMenuItems.Add(new MenuOptionViewModel("Remove",
+        ContextMenuItems.Add(new MenuOptionViewModel("移除",
             new RelayCommand(RemoveAsset), null, ApplicationExtensions.GetIconPath("action-remove-asset.png")));
     }
 

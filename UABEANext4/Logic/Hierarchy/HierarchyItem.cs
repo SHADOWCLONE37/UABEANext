@@ -109,7 +109,7 @@ public partial class HierarchyItem : ObservableObject
             else
             {
                 tfmInfObj.GameObjectInst = null;
-                tfmInfObj.Name = "[missing gameobject]";
+                tfmInfObj.Name = "[缺少游戏对象]";
             }
 
             ptrToTfmInf[new AssetPPtr(0, tfmInf.PathId)] = tfmInfObj;

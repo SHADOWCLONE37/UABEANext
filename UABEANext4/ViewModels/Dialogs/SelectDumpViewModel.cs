@@ -12,7 +12,7 @@ public partial class SelectDumpViewModel : ViewModelBase, IDialogAware<SelectedD
 
     public List<string> DropdownItems { get; }
 
-    public string Title => "Batch Import";
+    public string Title => "批量导入";
     public int Width => 350;
     public int Height => 120;
     public bool IsModal => true;
@@ -25,10 +25,10 @@ public partial class SelectDumpViewModel : ViewModelBase, IDialogAware<SelectedD
 
         DropdownItems =
         [
-            "UABEA json dump",
-            "UABE text dump",
-            "Raw dump",
-            "Any"
+            "UABEA JSON 转储",
+            "UABE 文本转储",
+            "原始二进制",
+            "全部"
         ];
 
         if (hideAnyOption)

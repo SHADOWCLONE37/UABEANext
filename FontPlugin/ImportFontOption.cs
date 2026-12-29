@@ -9,8 +9,8 @@ namespace FontPlugin;
 
 public class ImportFontOption : IUavPluginOption
 {
-    public string Name => "Import Font";
-    public string Description => "Imports ttf/otf files into Font assets";
+    public string Name => "导入字体";
+    public string Description => "从 TTF 或 OTF 文件导入字体";
     public UavPluginMode Options => UavPluginMode.Import;
 
     public bool SupportsSelection(Workspace workspace, UavPluginMode mode, IList<AssetInst> selection)
@@ -40,7 +40,7 @@ public class ImportFontOption : IUavPluginOption
     {
         var dir = await funcs.ShowOpenFolderDialog(new FolderPickerOpenOptions()
         {
-            Title = "Select import directory"
+            Title = "选择导入目录"
         });
 
         if (dir == null)
@@ -53,7 +53,7 @@ public class ImportFontOption : IUavPluginOption
 
         if (batchInfosViewModel.DataGridItems.Count == 0)
         {
-            await funcs.ShowMessageDialog("Error", "No matching .ttf or .otf files found. Make sure the file names match the asset names.");
+            await funcs.ShowMessageDialog("错误", "没有匹配的 TTF 或 OTF 文件。请检查文件名和资源名。");
             return false;
         }
 
@@ -72,7 +72,7 @@ public class ImportFontOption : IUavPluginOption
             var baseField = FontHelper.GetByteArrayFont(workspace, asset);
             if (baseField == null)
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to read font template");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 读取字体模板失败");
                 continue;
             }
 
@@ -99,7 +99,7 @@ public class ImportFontOption : IUavPluginOption
         {
             string[] firstLines = errorBuilder.ToString().Split('\n').Take(20).ToArray();
             string firstLinesStr = string.Join('\n', firstLines);
-            await funcs.ShowMessageDialog("Error", "Some errors occurred during import:\n" + firstLinesStr);
+            await funcs.ShowMessageDialog("错误", "导入时发生错误。\n" + firstLinesStr);
         }
 
         return true;
@@ -109,11 +109,11 @@ public class ImportFontOption : IUavPluginOption
     {
         var filePaths = await funcs.ShowOpenFileDialog(new FilePickerOpenOptions()
         {
-            Title = "Load font file",
+            Title = "加载字体文件",
             FileTypeFilter = new List<FilePickerFileType>()
             {
-                new("Font files (*.ttf, *.otf)") { Patterns = ["*.ttf", "*.otf"] },
-                new("All types (*.*)") { Patterns = ["*"] },
+                new("字体文件 (*.ttf, *.otf)") { Patterns = ["*.ttf", "*.otf"] },
+                new("所有类型 (*.*)") { Patterns = ["*"] },
             },
             AllowMultiple = false
         });
@@ -126,7 +126,7 @@ public class ImportFontOption : IUavPluginOption
         var filePath = filePaths[0];
         if (!File.Exists(filePath))
         {
-            await funcs.ShowMessageDialog("Error", $"File {filePath} does not exist.");
+            await funcs.ShowMessageDialog("错误", $"文件 {filePath} 不存在。");
             return false;
         }
 
@@ -134,7 +134,7 @@ public class ImportFontOption : IUavPluginOption
         var baseField = FontHelper.GetByteArrayFont(workspace, asset);
         if (baseField == null)
         {
-            await funcs.ShowMessageDialog("Error", "Failed to read font asset structure.");
+            await funcs.ShowMessageDialog("错误", "读取字体资源结构失败。");
             return false;
         }
 
@@ -146,7 +146,7 @@ public class ImportFontOption : IUavPluginOption
         }
         catch (Exception ex)
         {
-            await funcs.ShowMessageDialog("Error", $"Failed to import: {ex.Message}");
+            await funcs.ShowMessageDialog("错误", $"导入失败。{ex.Message}");
             return false;
         }
 

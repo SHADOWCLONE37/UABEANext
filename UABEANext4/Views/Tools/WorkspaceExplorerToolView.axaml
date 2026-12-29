@@ -61,8 +61,8 @@
                 <Button Classes="footer-btn"
                         Command="{Binding LoadAll}"
                         IsEnabled="{Binding Workspace.RootItems.Count}"
-                        ToolTip.Tip="Load all items">
-                    <TextBlock>Load all</TextBlock>
+                        ToolTip.Tip="加载全部条目">
+                    <TextBlock>全部加载</TextBlock>
                 </Button>
 
                 <Rectangle Width="1" Height="14" Fill="{DynamicResource DockThemeBorderLowBrush}" Margin="2,0" />
@@ -70,13 +70,13 @@
                 <Button Classes="footer-btn"
                         Click="ExpandAll"
                         IsEnabled="{Binding Workspace.RootItems.Count}">
-                    <TextBlock>Expand</TextBlock>
+                    <TextBlock>展开</TextBlock>
                 </Button>
 
                 <Button Classes="footer-btn"
                         Click="CollapseAll"
                         IsEnabled="{Binding Workspace.RootItems.Count}">
-                    <TextBlock>Collapse</TextBlock>
+                    <TextBlock>折叠</TextBlock>
                 </Button>
 
                 <Rectangle Width="1" Height="14" Fill="{DynamicResource DockThemeBorderLowBrush}" Margin="2,0" />
@@ -84,7 +84,7 @@
                 <ToggleButton Classes="footer-btn"
                               IsChecked="{Binding SelectOpensFiles}"
                               IsEnabled="{Binding Workspace.RootItems.Count}">
-                    <TextBlock>Auto load</TextBlock>
+                    <TextBlock>自动加载</TextBlock>
                 </ToggleButton>
             </StackPanel>
         </Border>

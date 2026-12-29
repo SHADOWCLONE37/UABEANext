@@ -3,9 +3,9 @@
     <Design.PreviewWith>
         <Border Padding="20" Background="{DynamicResource DockThemeBackgroundBrush}">
             <ListBox Classes="RadioButtonListBox" Width="150">
-                <ListBoxItem Tag="Tip 1">Plain search</ListBoxItem>
-                <ListBoxItem Tag="Tip 2">Regex search</ListBoxItem>
-                <ListBoxItem Tag="Tip 3">Meta search</ListBoxItem>
+                <ListBoxItem Tag="Tip 1">普通搜索</ListBoxItem>
+                <ListBoxItem Tag="Tip 2">正则搜索</ListBoxItem>
+                <ListBoxItem Tag="Tip 3">元数据搜索</ListBoxItem>
             </ListBox>
         </Border>
     </Design.PreviewWith>

@@ -37,7 +37,7 @@ public class AssetInst : AssetFileInfo, INotifyPropertyChanged
         TypeId = origInfo.TypeId;
         Replacer = origInfo.Replacer;
 
-        AssetName = "Unnamed asset";
+        AssetName = "未命名资源";
         FileInstance = parentFile;
     }
 

@@ -11,9 +11,9 @@ namespace TexturePlugin;
 
 public class ImportBatchTextureOption : IUavPluginOption
 {
-    public string Name => "Import Texture2D";
+    public string Name => "导入贴图";
 
-    public string Description => "Imports a folder of png/tga/bmp/jpgs into Texture2Ds";
+    public string Description => "从文件夹批量导入 PNG、TGA、BMP 或 JPG 贴图";
 
     public UavPluginMode Options => UavPluginMode.Import;
 
@@ -37,7 +37,7 @@ public class ImportBatchTextureOption : IUavPluginOption
     {
         var dir = await funcs.ShowOpenFolderDialog(new FolderPickerOpenOptions()
         {
-            Title = "Select import directory"
+            Title = "选择导入目录"
         });
 
         if (dir == null)
@@ -49,7 +49,7 @@ public class ImportBatchTextureOption : IUavPluginOption
         var batchInfosViewModel = new BatchImportViewModel(workspace, selection.ToList(), dir, extensions);
         if (batchInfosViewModel.DataGridItems.Count == 0)
         {
-            await funcs.ShowMessageDialog("Error", "No matching files found in the directory. Make sure the file names are in UABEA's format.");
+            await funcs.ShowMessageDialog("错误", "目录中没有匹配文件。请检查文件名是否符合 UABEA 的命名规则。");
             return false;
         }
 
@@ -71,10 +71,10 @@ public class ImportBatchTextureOption : IUavPluginOption
             var asset = info.Asset;
             var errorAssetName = $"{Path.GetFileName(asset.FileInstance.path)}/{asset.PathId}";
 
-            var baseField = workspace.GetBaseField(asset);
+            var baseField = TextureHelper.GetByteArrayTexture(workspace, asset);
             if (baseField == null)
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to read");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 读取失败");
                 continue;
             }
 
@@ -86,22 +86,21 @@ public class ImportBatchTextureOption : IUavPluginOption
 
             if (info.ImportFile == null || !File.Exists(info.ImportFile))
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to import because {info.ImportFile ?? "[null]"} does not exist.");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 导入失败，找不到文件 {info.ImportFile ?? "[null]"} does not exist.");
                 continue;
             }
 
-            var singleMip = tex.m_MipCount == 1;
-            var mipCount = singleMip ? 1 : int.MinValue;
+            int mipCount = Math.Max(1, tex.m_MipCount);
 
             try
             {
-                tex.EncodeTextureImage(info.ImportFile, mipCount: mipCount);
+                TextureImport.Load(tex, info.ImportFile, mipCount);
                 tex.WriteTo(baseField);
                 asset.UpdateAssetDataAndRow(workspace, baseField);
             }
             catch (Exception e)
             {
-                errorBuilder.AppendLine($"[{errorAssetName}]: failed to import: {e}");
+                errorBuilder.AppendLine($"[{errorAssetName}]: 导入失败。 {e}");
             }
         }
 
@@ -109,7 +108,7 @@ public class ImportBatchTextureOption : IUavPluginOption
         {
             string[] firstLines = errorBuilder.ToString().Split('\n').Take(20).ToArray();
             string firstLinesStr = string.Join('\n', firstLines);
-            await funcs.ShowMessageDialog("Error", firstLinesStr);
+            await funcs.ShowMessageDialog("错误", firstLinesStr);
         }
 
         return true;

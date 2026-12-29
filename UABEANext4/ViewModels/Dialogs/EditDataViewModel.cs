@@ -22,7 +22,7 @@ public partial class EditDataViewModel : ViewModelBase, IDialogAware<byte[]?>
     private readonly AssetTypeValueField _baseField;
     private readonly RefTypeManager _refMan;
 
-    public string Title => "Edit Data";
+    public string Title => "编辑数据";
     public int Width => 700;
     public int Height => 550;
     public bool IsModal => false;
@@ -69,7 +69,7 @@ public partial class EditDataViewModel : ViewModelBase, IDialogAware<byte[]?>
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Error", "Failed to export asset: " + ex.Message);
+            await _dialogSvc.ShowMessageBox("错误", "导出资源失败：" + ex.Message);
         }
         finally
         {
@@ -98,7 +98,7 @@ public partial class EditDataViewModel : ViewModelBase, IDialogAware<byte[]?>
 
             if (data == null)
             {
-                await _dialogSvc.ShowMessageBox("Compile Error", "Problem with import:\n" + error);
+                await _dialogSvc.ShowMessageBox("编译错误", "导入时出现问题。\n" + error);
                 return;
             }
 
@@ -106,7 +106,7 @@ public partial class EditDataViewModel : ViewModelBase, IDialogAware<byte[]?>
         }
         catch (Exception ex)
         {
-            await _dialogSvc.ShowMessageBox("Error", "An unexpected error occurred: " + ex.Message);
+            await _dialogSvc.ShowMessageBox("错误", "发生意外错误：" + ex.Message);
         }
         finally
         {

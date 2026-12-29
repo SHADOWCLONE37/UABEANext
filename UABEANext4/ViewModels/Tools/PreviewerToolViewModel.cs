@@ -38,7 +38,7 @@ public partial class PreviewerToolViewModel : Tool
         Workspace = new Workspace(new DummyDialogService(), new ConfigurationValues());
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "预览";
 
         _activeDocument = new TextDocument();
         _activeMesh = new MeshObj();
@@ -52,9 +52,9 @@ public partial class PreviewerToolViewModel : Tool
         Workspace = workspace;
 
         Id = TOOL_TITLE.Replace(" ", "");
-        Title = TOOL_TITLE;
+        Title = "预览";
 
-        _activeDocument = new TextDocument("No preview available.");
+        _activeDocument = new TextDocument("无法预览。");
 
         WeakReferenceMessenger.Default.Register<AssetsSelectedMessage>(this, OnAssetsSelected);
         WeakReferenceMessenger.Default.Register<WorkspaceClosingMessage>(this, OnWorkspaceClosing);
@@ -88,7 +88,7 @@ public partial class PreviewerToolViewModel : Tool
         var pluginsList = Workspace.Plugins.GetPreviewersThatSupport(Workspace, asset);
         if (pluginsList == null || pluginsList.Count == 0)
         {
-            SetDisplayText("No preview available.");
+            SetDisplayText("无法预览。");
             return;
         }
 
@@ -145,7 +145,7 @@ public partial class PreviewerToolViewModel : Tool
             }
             default:
             {
-                SetDisplayText($"Preview type {prevType} not supported.");
+                SetDisplayText($"不支持预览类型 {prevType}。");
                 break;
             }
         }
