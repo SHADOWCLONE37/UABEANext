@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UABEANext4.ViewModels.Dialogs"
+             x:Class="UABEANext4.Views.Dialogs.TransferView" x:DataType="vm:TransferViewModel"
+             Background="{DynamicResource DockThemeBackgroundBrush}">
+  <Grid Margin="16" RowDefinitions="*,Auto,128,Auto" RowSpacing="12" IsEnabled="{Binding !Busy}">
+   <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10">
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="7" DataContext="{Binding Left}" x:DataType="vm:TransferPane">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="源部件" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Command="{Binding ClearMarks}" Content="清空勾选"/>
+      </Grid>
+      <ComboBox Grid.Row="1" ItemsSource="{Binding Files}" SelectedItem="{Binding File}" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding File.Caption}">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:TransferFile"><TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" MaxWidth="462"/></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding Search}" PlaceholderText="搜索名称、类型或路径 ID" />
+        <TextBlock Grid.Column="1" Text="{Binding CountLabel}" VerticalAlignment="Center" FontSize="12"/>
+      </Grid>
+      <DataGrid Grid.Row="3" ItemsSource="{Binding Visible}" SelectedItem="{Binding Selection}" SelectionMode="Single" AutoGenerateColumns="False"
+                IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="选" Width="42">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:TransferRow"><CheckBox IsChecked="{Binding Marked,Mode=TwoWay}" HorizontalAlignment="Center" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="资源名称" Binding="{Binding Label}" Width="*" MinWidth="150"/>
+          <DataGridTextColumn Header="类型" Binding="{Binding Kind}" Width="108"/>
+          <DataGridTextColumn Header="路径 ID" Binding="{Binding Id}" Width="114"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Grid>
+    <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+      <Button Command="{Binding Swap}" Content="⇄ 互换" ToolTip.Tip="互换左右文件并清除选择"/>
+      <TextBlock Text="→" FontSize="26" HorizontalAlignment="Center"/>
+    </StackPanel>
+    <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="7" DataContext="{Binding Right}" x:DataType="vm:TransferPane">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="目标槽位" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="仅选择一个目标" VerticalAlignment="Center" Opacity="0.7"/>
+      </Grid>
+      <ComboBox Grid.Row="1" ItemsSource="{Binding Files}" SelectedItem="{Binding File}" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding File.Caption}">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:TransferFile"><TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" MaxWidth="462"/></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding Search}" PlaceholderText="搜索名称、类型或路径 ID" />
+        <TextBlock Grid.Column="1" Text="{Binding CountLabel}" VerticalAlignment="Center" FontSize="12"/>
+      </Grid>
+      <DataGrid Grid.Row="3" ItemsSource="{Binding Visible}" SelectedItem="{Binding Selection}" SelectionMode="Single" AutoGenerateColumns="False"
+                IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+
+          <DataGridTextColumn Header="资源名称" Binding="{Binding Label}" Width="*" MinWidth="150"/>
+          <DataGridTextColumn Header="类型" Binding="{Binding Kind}" Width="108"/>
+          <DataGridTextColumn Header="路径 ID" Binding="{Binding Id}" Width="114"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Grid>
+   </Grid>
+   <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="22">
+     <CheckBox IsChecked="{Binding Textures}" IsEnabled="{Binding !Physics}" Content="联动材质与贴图"/>
+     <CheckBox IsChecked="{Binding Approximate}" IsEnabled="{Binding !Physics}" Content="允许近似绑定" ToolTip.Tip="缺少同名骨骼时，使用目标绑定姿态中距离最近的骨骼。"/>
+     <CheckBox IsChecked="{Binding Physics}" Content="仅挂接物理树"/>
+     <TextBlock VerticalAlignment="Center" Text="多选合并网格，单选可替换贴图" Opacity="0.7"/>
+   </StackPanel>
+   <TextBox Grid.Row="2" Text="{Binding Report,Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+   <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+      <TextBlock VerticalAlignment="Center" Text="只修改工作区中的目标，导出时请使用新文件名。" Opacity="0.8"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+         <Button Command="{Binding Analyze}" Content="分析"/>
+         <Button Command="{Binding Apply}" IsEnabled="{Binding Ready}" Content="移植到右侧" Classes="accent"/>
+         <Button Command="{Binding Export}" Content="另存目标副本"/>
+         <Button Command="{Binding Close}" Content="关闭"/>
+      </StackPanel>
+   </Grid>
+  </Grid>
+</UserControl>

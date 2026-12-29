@@ -100,7 +100,11 @@ public sealed class PhysicsTree
     public int Attach(Workspace ws, AssetInst target)
     {
         var file = target.FileInstance;
-        if (Version(ws, file) != version) throw new InvalidDataException("源与目标解析版本不一致。");
+        var targetVersion = Version(ws,file);
+        var convert=targetVersion!=version;
+        static bool Supported(string v)=>v.StartsWith("2022.") || v.StartsWith("6000.");
+        if(convert && (!Supported(targetVersion) || !Supported(version)))
+            throw new InvalidDataException("跨版本物理树转换仅支持 Unity 2022 和 6000。");
         var meta = file.file.Metadata;
         var goId = Owner(ws, target);
         var go = Read(ws, file, goId);
@@ -125,10 +129,17 @@ public sealed class PhysicsTree
             if (index == -1)
             {
                 index = types.Count;
-                types.Add(source.Schema);
+                var schema=convert ? ClassDatabaseToTypeTree.Convert(ws.ReaderFor(file).ClassDatabase,source.Kind) : source.Schema;
+                if(schema==null) throw new InvalidDataException($"目标缺少类型 {source.Kind}。");
+                if(convert) schema.TypeBlobIsDefinition=true;
+                types.Add(schema);
             }
-            else if (!types[index].TypeHash.Equals(source.Schema.TypeHash))
-                throw new InvalidDataException($"类型 {(AssetClassID)source.Kind} 的字段布局不一致。");
+            if (!types[index].TypeHash.Equals(source.Schema.TypeHash))
+            {
+                var template=new AssetTypeTemplateField();
+                template.FromTypeTree(types[index]);
+                data=ConvertNode(data,template);
+            }
             var item = new AssetInst(file, new AssetFileInfo { TypeId = source.Kind, PathId = newId,
                 TypeIdOrIndex = index, ScriptTypeIndex = ushort.MaxValue });
             item.SetNewData(data.WriteToByteArray());
@@ -212,7 +223,38 @@ public sealed class PhysicsTree
         return pending.Count;
     }
 
-    private static void ExtendPreloads(Field bundle,long target,List<AssetInst> added)
+    // Rebuild fields in destination order; fail closed on unknown layouts.
+    private static Field ConvertNode(Field src,AssetTypeTemplateField dst)
+    {
+        var value=ValueBuilder.DefaultValueFieldFromTemplate(dst);
+        if(src.TemplateField.ValueType!=dst.ValueType || src.TemplateField.IsArray!=dst.IsArray)
+            throw new InvalidDataException($"字段 {dst.Name} 无法无损转换。");
+        if(dst.IsArray)
+        {
+            foreach(var child in src.Children) value.Children.Add(ConvertNode(child,dst.Children[1]));
+            value.Value=src.Value.Clone();
+        }
+        else if(src.Children.Count==0 && value.Children.Count==0) value.Value=src.Value?.Clone();
+        else
+        {
+            if(src.Children.Count!=value.Children.Count)
+                throw new InvalidDataException($"字段 {dst.Name} 子结构不同。");
+            for(int n=0;n<dst.Children.Count;n++)
+            {
+                var field=dst.Children[n];
+                var from=src[field.Name];
+                if(from.IsDummy) from=src[field.Name switch {
+                    "m_Drag"=>"m_LinearDamping", "m_LinearDamping"=>"m_Drag",
+                    "m_AngularDrag"=>"m_AngularDamping", "m_AngularDamping"=>"m_AngularDrag",
+                    _=>throw new InvalidDataException($"缺少字段 {field.Name}。")
+                }];
+                value.Children[n]=ConvertNode(from,field);
+            }
+        }
+        return value;
+    }
+
+    internal static void ExtendPreloads(Field bundle,long target,List<AssetInst> added)
     {
         var table = bundle["m_PreloadTable.Array"].Children;
         var entries = bundle["m_Container.Array"].Children.Select(pair=>pair["second"])

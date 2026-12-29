@@ -123,6 +123,55 @@ try
         }
         ws.CloseAll();
     }
+    if(args.Length>3)
+    {
+        string Samples(string tail) => Directory.GetFiles(args[2],"*"+tail).Single();
+        file=Path.Combine(dir.FullName,"armor-itu");
+        bool legacy=args.Length>4;
+        File.Copy(legacy ? args[4] : Samples("agl_01a"),file);
+        root=Open();
+        var dst=Find("arm__agl_01_f__body");
+        Check(Workspace.DetectVersion(GetFile().file,null)==(legacy?Workspace.Unity2022:Workspace.Unity6),"target version");
+        var src=ws.LoadBundle(File.OpenRead(Samples("-common")));
+        ws.LoadBundle(File.OpenRead(Samples("-nonpbr")));
+        var common=src.Children.Select(c=>c.Object).OfType<AssetsFileInstance>().Single();
+        var parts=common.file.GetAssetsOfType(1).Cast<AssetInst>().Where(a=>
+            a.DisplayName.Contains("Cosmic_arm_")||a.DisplayName.Contains("Cosmic_tie_")).ToList();
+        Console.WriteLine(string.Join(",",parts.Select(a=>a.DisplayName)));
+        Check(parts.Count==7,"source selection");
+        var vm=new UABEANext4.ViewModels.Dialogs.TransferViewModel(ws);
+        Check(vm.Left.Files.Count==3 && vm.Left.File!.Instance==common && vm.Right.File!.Instance==GetFile(),"side by side");
+        foreach(var row in vm.Left.Visible.Where(row=>parts.Contains(row.Asset))) row.Marked=true;
+        vm.Left.Search="Cosmic_arm_body";
+        Check(vm.Left.Selected().Count==7,"preserve checks when filtering");
+        vm.Swap();
+        Check(vm.Left.File!.Instance==GetFile() && vm.Right.File!.Instance==common,"swap");
+        try { TransferPlan.Build(ws,parts,dst,true,false); throw new Exception("unmapped bones not rejected"); }
+        catch(InvalidDataException ex) when(ex.Message.Contains("近似绑定")) {}
+        Check(!ws.UnsavedItems.Contains(root),"analysis must not write");
+        var plan=TransferPlan.Build(ws,parts,dst,true,true);
+        Console.WriteLine(plan.Report);
+        plan.Apply();
+        Directory.CreateDirectory(args[3]);
+        var firstCopy=Path.Combine(args[3],Path.GetFileName(Samples("agl_01a")));
+        ws.ExportTransferCopy(root,firstCopy);
+        Check((await ws.Save(root,true)).saved,"save transfer");
+        ws.CloseAll();
+        root=Open();
+        var body=Find("arm__agl_01_f__body");
+        var smr=ws.GetBaseField(GetFile(),Component(body,1))!;
+        var mesh=ws.GetBaseField(GetFile(),smr["m_Mesh.m_PathID"].AsLong)!;
+        Check(mesh["m_VertexData.m_VertexCount"].AsInt==6870,"combined vertex count");
+        Check(mesh["m_MeshLodInfo"].IsDummy==legacy,"target LOD layout");
+        Check(mesh["m_BindPose.Array"].Children.Count==53,"target bind poses");
+        var mat=ws.GetBaseField(GetFile(),smr["m_Materials.Array"][0]["m_PathID"].AsLong)!;
+        var texPtr=mat["m_SavedProperties.m_TexEnvs.Array"].Single(x=>x["first"].AsString=="_MainTex")["second.m_Texture"];
+        var tex=TextureFile.ReadTextureFile(ws.GetBaseField(GetFile(),texPtr["m_PathID"].AsLong));
+        Check(tex.m_Width==3072 && tex.m_Height==1024 && tex.DecodeTextureRaw(tex.pictureData).Length==3072*1024*4,"atlas");
+        ws.CloseAll();
+        Directory.CreateDirectory(args[3]);
+        File.Copy(file,Path.Combine(args[3],Path.GetFileName(Samples("agl_01a"))),true);
+    }
     Console.WriteLine("PASS");
 }
 finally { ws.CloseAll(); dir.Delete(true); }

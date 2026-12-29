@@ -34,6 +34,8 @@ public partial class MainWindow : Window
         if (filePaths.Any() && DataContext is MainViewModel viewModel)
         {
             await viewModel.OpenFiles(filePaths);
+            if (args.Contains("--transfer") && filePaths.Count>=2)
+                viewModel.OpenTransfer();
         }
     }
 

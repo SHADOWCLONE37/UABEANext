@@ -196,7 +196,7 @@ public partial class Workspace
                 temp.Flush(true);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (_dialogSvc != null)
         {
             File.Delete(tempWriteStreamPath);
             await _dialogSvc.ShowMessageBox("保存失败", ex.Message);
@@ -217,7 +217,7 @@ public partial class Workspace
                 compBundle.Read(new AssetsFileReader(uncompStream));
                 compBundle.Pack(new AssetsFileWriter(compTempStream), origBunInst.originalCompression, true, null);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (_dialogSvc != null)
             {
                 File.Delete(tempWriteStreamPath);
                 File.Delete(compTempPath);
@@ -251,8 +251,8 @@ public partial class Workspace
             }
             else if (item.Object is BundleFileInstance bunInst)
             {
-                bunInst.file = new AssetBundleFile();
-                bunInst.file.Read(new AssetsFileReader(newStream));
+                // Match the initial open path: LZMA needs unpacking before slicing child files.
+                bunInst.file = new BundleFileInstance(newStream).file;
                 item.OriginalName = item.Name;
                 for (var i = 0; i < item.Children.Count; i++)
                 {
@@ -288,12 +288,32 @@ public partial class Workspace
                 UnsavedItems.Remove(item);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (_dialogSvc != null)
         {
             await _dialogSvc.ShowMessageBox("保存失败", "未知错误。\n" + ex);
             return (false, true);
         }
         return (true, false);
+    }
+
+    public void ExportTransferCopy(WorkspaceItem item, string path)
+    {
+        if (RootItemsSnapshot.Any(r=>TryGetFileStream(r,out var fs) &&
+            string.Equals(fs.Name,Path.GetFullPath(path),StringComparison.OrdinalIgnoreCase)) ||
+            Manager.Bundles.Any(b=>string.Equals(b.path,Path.GetFullPath(path),StringComparison.OrdinalIgnoreCase)))
+            throw new IOException("请另选文件名，不能覆盖工作区中已打开的文件。");
+        var tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try
+        {
+            using(var stream=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                if(item.Object is BundleFileInstance) WriteBundleFile(item,stream);
+                else if(item.Object is AssetsFileInstance) WriteAssetsFile(item,stream);
+                else throw new InvalidDataException("请选择资源包或序列化文件。");
+            }
+            File.Move(tmp,path,true);
+        }
+        finally { if(File.Exists(tmp)) File.Delete(tmp); }
     }
 
     public async Task<bool> SaveAs(WorkspaceItem item)
@@ -346,7 +366,7 @@ public partial class Workspace
                 UnsavedItems.Remove(item);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (_dialogSvc != null)
         {
             await _dialogSvc.ShowMessageBox("保存失败", "未知错误。\n" + ex);
             return false;

@@ -865,6 +865,27 @@ public partial class MainViewModel : ViewModelBase
         WindowTitle = versions.Count == 0 ? DefaultWindowTitle : $"{DefaultWindowTitle}  ·  Unity {string.Join(" / ", versions)}";
     }
 
+    public async void OpenTransfer()
+    {
+        int CountFiles() => WorkspaceItem.GetAssetsFileWorkspaceItems(Workspace.RootItemsSnapshot).Count();
+        if (CountFiles()<2)
+        {
+            var picker=StorageService.GetStorageProvider();
+            if(picker==null) return;
+            var selection=await picker.OpenFilePickerAsync(new FilePickerOpenOptions
+                { Title="多选源、目标和配套材质包", AllowMultiple=true });
+            if(selection.Count==0) return;
+            await OpenFiles(FileDialogUtils.GetOpenFileDialogFiles(selection));
+        }
+        if(CountFiles()<2)
+        {
+            await _dialogSvc.ShowMessageBox("双栏移植","请至少打开两个不同的资源文件。");
+            return;
+        }
+        await _dialogSvc.ShowDialog(new TransferViewModel(Workspace));
+        await ReloadAssetDocuments(Workspace.Manager.Files.ToHashSet());
+    }
+
     public void ShowAssetInfoDialog()
     {
         var explorer = _factory.GetDockable<WorkspaceExplorerToolViewModel>("WorkspaceExplorer");

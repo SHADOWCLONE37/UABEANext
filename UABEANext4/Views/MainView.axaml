@@ -40,6 +40,7 @@
                 <MenuItem Header="属性检查器" ToggleType="CheckBox" IsChecked="{Binding DockInspectorVisible, Mode=TwoWay}" />
                 <MenuItem Header="预览" ToggleType="CheckBox" IsChecked="{Binding DockPreviewerVisible, Mode=TwoWay}" />
             </MenuItem>
+            <MenuItem Header="双栏移植" Command="{Binding OpenTransfer}" HotKey="Ctrl+Shift+M" InputGesture="Ctrl+Shift+M"/>
             <MenuItem Header="工具">
                 <MenuItem Header="资源信息" Command="{Binding ShowAssetInfoDialog}" IsEnabled="{Binding Workspace.RootItems.Count}" />
                 <MenuItem Header="字节搜索" Command="{Binding ShowSearchBytesDialog}" IsEnabled="{Binding Workspace.RootItems.Count}" />
